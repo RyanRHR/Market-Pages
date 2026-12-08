@@ -543,6 +543,54 @@ body.ldp .pv .empty{font-size:0}body.ldp .pv .empty::after{content:"Carregando p
 .r7-lh{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ac2);margin:12px 2px 6px;overflow-wrap:anywhere}.r7-fi{border-left:3px solid #e5534b}.r7-sb{color:#f3b46a}
 .r7-ex{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.r7-ex .mini{min-height:44px;border-radius:12px;flex:1 1 40%}.r7-ex small{flex:1 1 100%;font-size:11.5px;color:var(--mu)}
 .r7-v .p5-c{min-height:40px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<style id="mp8c">
+/* ===== Etapa 8: Vencimentos (bloco mp8c; remover este bloco + script mp8 para reverter) ===== */
+.v8 .d6-k[data-st=v]{border-left-color:#e5534b}.v8 .d6-k[data-st=v] b{color:#ff8a83}
+.v8 .d6-k[data-st=h]{border-left-color:#e8932f}.v8 .d6-k[data-st=h] b{color:#f3a14f}
+.v8 .d6-k[data-st=s7]{border-left-color:#f3b46a}.v8 .d6-k[data-st=s7] b{color:#f3c98a}
+.v8 .d6-k[data-st=s30]{border-left-color:#5b8def}.v8 .d6-k[data-st=s30] b{color:#9fc7ff}
+.v8 .d6-k.on{outline:2px solid var(--neon);outline-offset:1px}
+.v8-g5{grid-template-columns:repeat(2,1fr)}.v8-g5 .d6-k:first-child{grid-column:1/-1;min-height:76px}
+@media(min-width:700px){.v8-g5{grid-template-columns:repeat(5,1fr)}.v8-g5 .d6-k:first-child{grid-column:auto;min-height:92px}}
+.v8-al{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
+.v8-ab{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 12px;border-radius:14px;background:var(--olive);border:1px solid rgba(255,255,255,.06);border-left:4px solid #e5534b;color:var(--fg);font:inherit;font-size:13px;text-align:left;width:100%}
+.v8-ab b{font-size:16px;min-width:26px}.v8-ab[data-s=h]{border-left-color:#e8932f}.v8-ab[data-s=s7]{border-left-color:#f3b46a}.v8-ab[data-s=s30]{border-left-color:#5b8def}
+.v8-ab[data-s=v]{background:linear-gradient(90deg,rgba(229,83,75,.16),var(--olive))}
+.v8-tb{display:flex;gap:8px;align-items:center;margin:14px 0 8px}.v8-tb select{flex:0 1 44%;min-width:0;margin:0!important;min-height:44px}
+.v8-tb .v8-q{flex:1 1 auto;min-width:0;margin:0!important;min-height:44px}
+.v8-ch{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.v8-ch::-webkit-scrollbar{display:none}
+.v8-ch .p5-c{min-height:38px;cursor:pointer;color:var(--fg);font:inherit;font-size:12.5px;font-weight:600}
+.v8-ch .p5-c.on{background:var(--grad-ac);color:var(--on-ac);border-color:transparent}
+.v8-nw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 4px}
+.v8-it{padding:12px 14px;border-radius:16px;background:var(--olive);border:1px solid rgba(255,255,255,.06);border-left:4px solid var(--neon);margin:0 0 8px}
+.v8-it[data-s=v]{border-left-color:#e5534b;background:linear-gradient(90deg,rgba(229,83,75,.13),var(--olive) 60%)}
+.v8-it[data-s=h]{border-left-color:#e8932f;background:linear-gradient(90deg,rgba(232,147,47,.13),var(--olive) 60%)}
+.v8-it[data-s=s7]{border-left-color:#f3b46a}.v8-it[data-s=s30]{border-left-color:#5b8def}.v8-it[data-s=b]{border-left-color:#7d8780;opacity:.92}
+.v8-ih{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.v8-ih b{font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+.v8-st{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(23,217,107,.14);color:var(--neon);white-space:nowrap}
+.v8-it[data-s=v] .v8-st{background:rgba(229,83,75,.2);color:#ff8a83}.v8-it[data-s=h] .v8-st{background:rgba(232,147,47,.2);color:#f3a14f}
+.v8-it[data-s=s7] .v8-st{background:rgba(243,180,106,.18);color:#f3c98a}.v8-it[data-s=s30] .v8-st{background:rgba(91,141,239,.18);color:#9fc7ff}
+.v8-it[data-s=b] .v8-st{background:rgba(125,135,128,.22);color:var(--mu)}
+.v8-im{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:12.5px;color:var(--mu)}.v8-im b{color:var(--fg);font-weight:700}
+.v8-pd{color:#f3b46a}
+.v8-ia{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.v8-ia .mini{min-height:40px;flex:1 1 0;min-width:84px}
+.v8-ia .v8-rd{color:#ff8a83;border-color:rgba(229,83,75,.45)}
+.v8-sy{font-size:11.5px}.v8-sy.v8-w{color:#e8932f}.v8-sy.v8-e{color:#ff8a83}
+.v8-er{margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(229,83,75,.5);background:rgba(229,83,75,.1);font-size:12.5px}
+.v8-er>b{display:block;margin-bottom:6px}.v8-ei{padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}.v8-ei:first-of-type{border-top:0}
+.v8-ei .v8-ia{margin-top:6px}
+.v8-mo{display:block;margin:4px auto 0}
+#sh .v8-f label{display:block;margin:10px 0 0;font-size:12.5px;color:var(--mu)}
+#sh .v8-f input,#sh .v8-f select{width:100%;margin-top:4px;min-height:46px}
+#sh .v8-sg{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:220px;overflow:auto}
+#sh .v8-sg button{text-align:left;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--bd-in);color:var(--fg);font:inherit;font-size:13.5px;min-height:44px}
+#sh .v8-sg small{color:var(--mu);margin-left:6px}
+#sh .v8-pk{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(23,217,107,.1);border:1px solid rgba(23,217,107,.35);font-size:13.5px}
+#sh .v8-fx{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:13.5px}#sh .v8-fx small{display:block;color:var(--mu)}
+#sh .v8-fe{color:#ff8a83;font-size:12.5px;min-height:18px;margin:8px 0 0}
+#sh .v8-bt{display:flex;gap:8px;margin-top:10px}#sh .v8-bt .btn{flex:1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a4d"/><stop offset="1" stop-color="#14281c"/></linearGradient><symbol id="lf" viewBox="0 0 120 200"><path d="M60 198C14 150 4 80 60 4c56 76 46 146 0 194z" fill="url(#lg)"/><path d="M60 198V18M60 150 32 120M60 150 88 120M60 110 28 78M60 110 92 78M60 70 40 44M60 70 80 44" stroke="rgba(242,243,235,.14)" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol></defs></svg>
 <div class="bgl" aria-hidden="true"><svg class="lv l1" viewBox="0 0 120 200"><use href="#lf"/></svg><svg class="lv l2" viewBox="0 0 120 200"><use href="#lf"/></svg><svg class="lv l3" viewBox="0 0 120 200"><use href="#lf"/></svg><svg class="lv l4" viewBox="0 0 120 200"><use href="#lf"/></svg><svg class="lv l5" viewBox="0 0 120 200"><use href="#lf"/></svg><svg class="lv l6" viewBox="0 0 120 200"><use href="#lf"/></svg></div>
@@ -1409,4 +1457,173 @@ if(b.dataset.r7=='rf')return loadR(true);if(b.dataset.r7v){rv=b.dataset.r7v;rn=3
 ['online','offline'].forEach(ev=>addEventListener(ev,()=>{if(sh=='rp')draw8()}));
 const _ro=applyRO;applyRO=function(){const r=_ro.apply(this,arguments);if(!role){rg++;RC.clear();rd=null;rl=null;rerr='';if(sh=='rp')close()}return r};
 window.MP7={open:open7,rel:open8}})();
+</script>
+<script id="mp8">
+/* Etapa 8: Vencimentos. Tabela própria public.lotes; não altera catálogo, pedidos, kv nem notificações.
+   Offline: cache local + fila persistente por usuário; concorrência por updated_at (PATCH ...&updated_at=eq.base). */
+(()=>{const $=id=>document.getElementById(id),bn=$('bn'),bv=bn.querySelector('[data-n="v"]'),shE=$('sh');
+const KC='mp8-lotes-v1',KL='mp8-lojas-v1',KS='mp8-sess-v1',KV='mp8-v',DAY=864e5;
+const vv=document.createElement('section');vv.className='dv v8';vv.id='vv';vv.hidden=true;($('dv')||$('pv')).after(vv);
+const CAT=()=>['seg','chips','fab'].map($).concat([document.querySelector('.sr'),document.querySelector('main')]);
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let C=ld(KC,{t:0,rows:[]}),VL=ld(KL,[]),SS=ld(KS,null),Q=[],ERR=[],qU='';
+let busy=false,st='',lastErr='',fl={l:'',s:'at',q:''},lim=100,goV0=false;
+/* ---------- identidade ---------- */
+function me(){if(role&&uid)return{uid,role,nm};if(SS&&!navigator.onLine&&!sbTok)return SS;return null}
+const U=()=>{const m=me();return m?m.uid:''},canE=()=>{const m=me();return !!m&&(m.role=='admin'||m.role=='abast')},canD=()=>{const m=me();return !!m&&m.role=='admin'};
+function loadQ(){const u=U();if(u==qU)return;qU=u;Q=u?ld('mp8-fila-v1:'+u,[]):[];ERR=u?ld('mp8-err-v1:'+u,[]):[]}
+const saveQ=()=>{if(!qU)return;if(!sv('mp8-fila-v1:'+qU,Q))toast('Sem espaço no aparelho para guardar a fila de vencimentos');sv('mp8-err-v1:'+qU,ERR)};
+const saveC=()=>sv(KC,C);
+/* ---------- datas (somente data local, sem fuso) ---------- */
+const dn=s=>{const p=String(s).split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/DAY};
+function okD(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;const p=s.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return d.getUTCFullYear()==p[0]&&d.getUTCMonth()==p[1]-1&&d.getUTCDate()==p[2]&&p[0]>=2000&&p[0]<=2100}
+const dd=x=>dn(x.validade)-dn(hoje());
+const sit=x=>{if(x.baixado_em)return 'b';const d=dd(x);return d<0?'v':d==0?'h':d<=7?'s7':d<=30?'s30':'ok'};
+const SL={v:'Vencido',h:'Vence hoje',s7:'Até 7 dias',s30:'Até 30 dias',ok:'No prazo',b:'Baixado'};
+function stTxt(x){const s=sit(x),d=dd(x);if(s=='b')return 'Baixado';if(s=='v')return 'Vencido há '+(-d)+(d==-1?' dia':' dias');if(s=='h')return 'Vence hoje';return 'Vence em '+d+(d==1?' dia':' dias')}
+const fdt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+/* ---------- estado local = servidor + fila ---------- */
+function V(){const m=new Map(C.rows.map(r=>[r.id,r]));Q.forEach(o=>{const b=m.get(o.id);if(o.k=='ins'&&!b)m.set(o.id,Object.assign({},o.d,{id:o.id,_p:1}));else if(b)m.set(o.id,Object.assign({},b,o.d,{_p:1}))});return[...m.values()]}
+const ED=['validade','qtd','codigo','baixado_em'];
+function enq(id,k,d,b){loadQ();const o=Q.find(x=>x.id==id);if(o)Object.assign(o.d,d);else Q.push({id,k,b:b||null,d,t:Date.now(),n:0});saveQ();render();flush()}
+/* ---------- sincronização ---------- */
+const net=e=>!/^\d{3}/.test(String(e&&e.message||''));
+const code=e=>parseInt(String(e&&e.message||'').slice(0,3))||0;
+async function getRow(id){const r=await(await sbF('lotes?select=*&id=eq.'+encodeURIComponent(id))).json();return r[0]||null}
+const same=(r,d)=>Object.keys(d).every(k=>k=='baixado_em'?!!r.baixado_em==!!d.baixado_em:String(r[k]==null?'':r[k])==String(d[k]==null?'':d[k]));
+async function send(o){
+ if(o.k=='ins'){try{const r=await(await sbF('lotes',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify([Object.assign({id:o.id},o.d)])})).json();return{ok:r[0]}}
+  catch(e){if(code(e)!=409)throw e;const r=await getRow(o.id);if(!r)throw e;if(same(r,o.d))return{ok:r};o.k='upd';o.b=r.updated_at;o.d=Object.fromEntries(Object.entries(o.d).filter(([k])=>ED.includes(k)))}}
+ const r=await(await sbF('lotes?id=eq.'+encodeURIComponent(o.id)+'&updated_at=eq.'+encodeURIComponent(o.b),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(o.d)})).json();
+ if(r[0])return{ok:r[0]};const s=await getRow(o.id);if(!s)return{cf:null};if(same(s,o.d))return{ok:s};if(s.updated_at==o.b)return{er:'Sem permissão para alterar este lote'};return{cf:s}}
+const putRow=r=>{const i=C.rows.findIndex(x=>x.id==r.id);if(i<0)C.rows.push(r);else C.rows[i]=r};
+const nmOf=o=>{const r=C.rows.find(x=>x.id==o.id)||o.d||{};return(r.produto_n||'Lote')+' · '+(r.loja_nome||'')};
+async function flush(){loadQ();if(busy||!Q.length||!navigator.onLine||!(sbTok||sbRef)||!uid||uid!=qU){render();return}
+ busy=true;st='sync';render();let stop=false;
+ while(Q.length&&!stop){const o=Q[0];let res;
+  try{res=await send(o)}catch(e){const c=code(e);if(net(e)||c>=500||c==401||c==429||c==408){stop=true;st=net(e)?'off':'err';lastErr=net(e)?'':String(e.message);o.n++;break}
+   res={er:/23514|violates check/.test(e.message)?'Dados inválidos recusados pelo servidor':/42501|row-level/.test(e.message)?'Sem permissão para esta operação':/baixado n/.test(e.message)?'O lote já foi baixado em outro aparelho':'Erro '+String(e.message).slice(0,80)}}
+  Q.shift();
+  if(res.ok)putRow(res.ok);
+  else if(res.cf!==undefined){if(res.cf)putRow(res.cf);else C.rows=C.rows.filter(x=>x.id!=o.id);
+   ERR.push({id:o.id,t:Date.now(),k:'cf',d:o.d,nm:nmOf(o),m:res.cf?'Alterado em outro aparelho'+(res.cf.atualizado_nome?' por '+res.cf.atualizado_nome:'')+'. Sua alteração não foi aplicada.':'Excluído em outro aparelho. Sua alteração não foi aplicada.'})}
+  else ERR.push({id:o.id,t:Date.now(),k:'er',d:o.d,nm:nmOf(o),m:res.er});
+  saveQ();saveC();render()}
+ busy=false;if(!stop){st='';await pull(true)}else{saveQ();render()}}
+async function pull(f){if(!navigator.onLine||!(sbTok||sbRef)){st=Q.length?'off':st;render();return}
+ if(busy&&!f)return;try{const all=[];for(let o=0;;o+=1000){const r=await(await sbF('lotes?select=*&order=validade.asc,id.asc&limit=1000&offset='+o)).json();all.push(...r);if(r.length<1000)break}
+  C={t:Date.now(),rows:all};saveC();if(!st||st=='off'||st=='err')st='';
+  try{const k=await(await sbF('kv?select=value&key=eq.lojas')).json();if(k[0]&&Array.isArray(k[0].value)){VL=k[0].value.filter(l=>l&&l.id&&l.n);sv(KL,VL)}}catch(e){}}
+ catch(e){st=net(e)?'off':'err';lastErr=net(e)?'':String(e.message)}render()}
+async function sync(){loadQ();if(Q.length)await flush();else await pull()}
+/* ---------- tela ---------- */
+const kc=(f,n,t,s,sm)=>'<button class="d6-k'+(fl.s==f?' on':'')+'" data-v8f="'+f+'" data-st="'+s+'"><b>'+n+'</b><span>'+t+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</button>';
+function syncTxt(){loadQ();const p=Q.length,h=C.t?new Date(C.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+ if(st=='sync')return '<span class="v8-sy">Sincronizando…'+(p?' ('+p+')':'')+'</span>';
+ if(st=='off'||!navigator.onLine)return '<span class="v8-sy v8-w">Sem conexão'+(p?' · '+p+' pendente(s)':'')+(h?' · dados de '+h:'')+'</span>';
+ if(st=='err')return '<span class="v8-sy v8-e" title="'+E(lastErr)+'">Falha ao sincronizar'+(p?' · '+p+' pendente(s)':'')+'</span>';
+ if(p)return '<span class="v8-sy v8-w">'+p+' pendente(s)</span>';return h?'<span class="v8-sy">Atualizado '+h+'</span>':''}
+function lojas(){const m=new Map(VL.map(l=>[l.id,l.n]));V().forEach(x=>{if(!m.has(x.loja_id))m.set(x.loja_id,x.loja_nome)});return[...m].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'))}
+function row(x){const s=sit(x),m=me(),pend=!!x._p,lb=s=='b';
+ return '<div class="v8-it" data-s="'+s+'"><div class="v8-ih"><b>'+E(x.produto_n)+'</b><span class="v8-st">'+stTxt(x)+'</span></div>'+
+ '<div class="v8-im"><span>'+E(x.loja_nome)+'</span><span>Validade <b>'+fd(x.validade)+'</b></span><span>Qtd <b>'+x.qtd+'</b></span>'+(x.codigo?'<span>Lote <b>'+E(x.codigo)+'</b></span>':'')+(pend?'<span class="v8-pd">⏳ pendente de envio</span>':'')+'</div>'+
+ (lb?'<div class="v8-im"><span>Baixado em <b>'+fdt(x.baixado_em)+'</b></span>'+(x.atualizado_nome?'<span>por <b>'+E(x.atualizado_nome)+'</b></span>':'')+'</div>':(x.atualizado_nome&&!pend?'<div class="v8-im"><span>Atualizado por '+E(x.atualizado_nome)+' · '+fdt(x.updated_at)+'</span></div>':''))+
+ (m?'<div class="v8-ia">'+(!lb&&canE()?'<button class="mini" data-v8="ed" data-id="'+x.id+'">Editar</button><button class="mini" data-v8="bx" data-id="'+x.id+'">Dar baixa</button>':'')+(canD()?'<button class="mini v8-rd" data-v8="del" data-id="'+x.id+'">Excluir</button>':'')+'</div>':'')+'</div>'}
+function errBox(){if(!ERR.length)return '';return '<div class="v8-er"><b>⚠ '+ERR.length+' alteração(ões) não aplicada(s)</b>'+ERR.map((e,i)=>'<div class="v8-ei"><b>'+E(e.nm)+'</b><div>'+E(e.m)+'</div><div class="v8-ia">'+(e.k=='cf'&&C.rows.some(r=>r.id==e.id&&!r.baixado_em)&&canE()?'<button class="mini" data-v8="ra" data-i="'+i+'">Reaplicar minha alteração</button>':'')+'<button class="mini" data-v8="dc" data-i="'+i+'">Ok, descartar</button></div></div>').join('')+'</div>'}
+function render(){bv.hidden=!me();if(view!='v')return;const m=me();if(!m){vv.innerHTML='';return}
+ const A=V(),at=A.filter(x=>!x.baixado_em),c={v:0,h:0,s7:0,s30:0},pr={v:new Set(),h:new Set(),s7:new Set(),s30:new Set()};
+ at.forEach(x=>{const s=sit(x);if(c[s]!=null){c[s]++;pr[s].add(x.produto_i)}});
+ const sm=k=>c[k]?pr[k].size+' produto(s)':'';
+ let h='<div class="d6-head"><h2>Vencimentos</h2><p>Lotes e validades por loja</p></div>';
+ h+='<div class="d6-sh"><span class="p5-lb">Painel</span><span class="d6-up">'+syncTxt()+'<button class="d6-rf" data-v8="rf" aria-label="Sincronizar"'+(busy?' disabled':'')+'>⟳</button></span></div>';
+ h+=errBox();
+ h+='<div class="d6-grid v8-g5">'+kc('at',at.length,'Lotes ativos','ok',new Set(at.map(x=>x.produto_i)).size+' produto(s)')+kc('v',c.v,'Vencidos','v',sm('v'))+kc('h',c.h,'Vencem hoje','h',sm('h'))+kc('s7',c.s7,'Em até 7 dias','s7',sm('s7')||'1 a 7 dias')+kc('s30',c.s30,'Em até 30 dias','s30',sm('s30')||'8 a 30 dias')+'</div>';
+ const al=[['v','vencido(s) — retire da venda'],['h','vence(m) hoje'],['s7','vence(m) em até 7 dias'],['s30','vence(m) em até 30 dias']].filter(a=>c[a[0]]);
+ if(al.length)h+='<div class="v8-al" role="status">'+al.map(a=>'<button class="v8-ab" data-s="'+a[0]+'" data-v8f="'+a[0]+'"><b>'+c[a[0]]+'</b><span>lote(s) '+a[1]+'</span></button>').join('')+'</div>';
+ if(canE())h+='<button class="btn pri v8-nw" data-v8="new">'+ic('plus',18)+'Novo lote</button>';
+ const L=lojas();
+ h+='<div class="v8-tb"><select id="v8lj" aria-label="Loja"><option value="">Todas as lojas</option>'+L.map(l=>'<option value="'+E(l[0])+'"'+(fl.l==l[0]?' selected':'')+'>'+E(l[1])+'</option>').join('')+'</select><input class="v8-q" id="v8q" type="search" placeholder="Produto ou código do lote" value="'+E(fl.q)+'" autocomplete="off"></div>';
+ const F=[['at','Ativos'],['v','Vencidos'],['h','Hoje'],['s7','Até 7 dias'],['s30','Até 30 dias'],['ok','No prazo'],['b','Baixados']];
+ h+='<div class="v8-ch" role="toolbar" aria-label="Situação">'+F.map(f=>'<button class="p5-c'+(fl.s==f[0]?' on':'')+'" data-v8f="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>';
+ const q=N(fl.q.trim());let R=A.filter(x=>(!fl.l||x.loja_id==fl.l)&&(fl.s=='at'?!x.baixado_em:sit(x)==fl.s)&&(!q||N(x.produto_n).includes(q)||N(x.codigo||'').includes(q)));
+ R.sort(fl.s=='b'?(a,b)=>String(b.baixado_em).localeCompare(String(a.baixado_em)):(a,b)=>a.validade.localeCompare(b.validade)||a.produto_n.localeCompare(b.produto_n,'pt-BR'));
+ h+='<div class="r7-n">'+R.length+' lote(s)'+(fl.s=='b'?' baixado(s) · histórico':'')+'</div>';
+ h+=R.length?R.slice(0,lim).map(row).join('')+(R.length>lim?'<button class="mini v8-mo" data-v8="more">Mostrar mais ('+(R.length-lim)+')</button>':''):'<div class="p5-err p5-fe">'+(A.length?'Nenhum lote neste filtro.':C.t?'Nenhum lote cadastrado.':navigator.onLine?'Carregando…':'Sem conexão e sem dados salvos neste aparelho.')+'</div>';
+ const ae=document.activeElement,fid=ae&&vv.contains(ae)&&ae.id,ss=fid=='v8q'?[ae.selectionStart,ae.selectionEnd]:null;
+ vv.innerHTML=h;if(fid){const e=$(fid);if(e){e.focus();if(ss)try{e.setSelectionRange(ss[0],ss[1])}catch(_){}}}}
+/* ---------- formulário (folha) ---------- */
+let F8=null;
+function rd(){if(!F8)return;const g=id=>{const e=$(id);return e?e.value:null},v=g('v8fl');if(v!=null)F8.loja=v;const a=g('v8fd');if(a!=null)F8.val=a;const n=g('v8fn');if(n!=null)F8.qtd=n;const c=g('v8fc');if(c!=null)F8.cod=c;const p=g('v8fp');if(p!=null)F8.pq=p}
+function sug(){const el=$('v8sg');if(!el||!F8)return;const q=N((F8.pq||'').trim());if(!q||F8.prod){el.innerHTML='';return}
+ const R=items.filter(x=>N(x.n).includes(q)||(x.b&&String(x.b).includes(q))).sort((a,b)=>(a.s=='a'?0:1)-(b.s=='a'?0:1)||N(a.n).indexOf(q)-N(b.n).indexOf(q)).slice(0,8);
+ el.innerHTML=R.length?R.map(x=>'<button type="button" data-v8p="'+x.i+'">'+E(x.n)+'<small>'+E(x.c||'')+(x.s=='a'?'':' · fora de linha')+'</small></button>').join(''):'<div class="mu">Nenhum produto do catálogo com esse nome.</div>'}
+function drawF(){if(sh!='v8'||!F8)return;const ed=F8.m=='ed';let h='<div class="grab"></div><h2>'+(ed?'Editar lote':'Novo lote')+'</h2><div class="v8-f">';
+ if(ed)h+='<div class="v8-fx"><b>'+E(F8.pn)+'</b><small>'+E(F8.ln)+'</small></div>';
+ else{h+='<label>Loja<select id="v8fl"><option value="">Escolha a loja…</option>'+VL.map(l=>'<option value="'+E(l.id)+'"'+(F8.loja==l.id?' selected':'')+'>'+E(l.n)+'</option>').join('')+'</select></label>';
+  h+=F8.prod?'<label>Produto do catálogo</label><div class="v8-pk"><span>'+E(F8.prod.n)+'</span><button type="button" class="mini" data-v8="cp">Trocar</button></div>':'<label>Produto do catálogo<input id="v8fp" type="search" placeholder="Pesquisar produto" value="'+E(F8.pq||'')+'" autocomplete="off"></label><div class="v8-sg" id="v8sg"></div>'}
+ h+='<label>Validade<input id="v8fd" type="date" min="2000-01-01" max="2100-12-31" value="'+E(F8.val||'')+'"></label>';
+ h+='<label>Quantidade<input id="v8fn" type="number" inputmode="numeric" min="1" step="1" value="'+E(String(F8.qtd||''))+'"></label>';
+ h+='<label>Código do lote (opcional)<input id="v8fc" maxlength="60" value="'+E(F8.cod||'')+'" autocomplete="off"></label>';
+ h+='<p class="v8-fe" id="v8fe" role="alert">'+E(F8.err||'')+'</p><div class="v8-bt"><button class="btn" data-a="x">Cancelar</button><button class="btn pri" data-v8="sv">Salvar</button></div></div>';
+ shE.innerHTML=h;sug()}
+function openF(x){if(!canE())return;F8=x?{m:'ed',id:x.id,pn:x.produto_n,ln:x.loja_nome,val:x.validade,qtd:String(x.qtd),cod:x.codigo||'',b:x.updated_at}:{m:'new',loja:fl.l&&VL.some(l=>l.id==fl.l)?fl.l:'',prod:null,pq:'',val:'',qtd:'',cod:''};
+ if(!x&&!VL.length){toast(navigator.onLine?'Nenhuma loja cadastrada. Cadastre em Gerenciar lojas.':'Lojas ainda não carregadas neste aparelho. Conecte-se uma vez.');return}
+ sh='v8';sheet();drawF();const f=$(x?'v8fd':'v8fl');f&&!matchMedia('(hover:none)').matches&&f.focus()}
+function saveF(){rd();const f=F8,er=t=>{f.err=t;const e=$('v8fe');if(e)e.textContent=t;return false};
+ if(f.m=='new'){if(!VL.some(l=>l.id==f.loja))return er('Escolha a loja.');if(!f.prod||!items.some(x=>x.i==f.prod.i))return er('Selecione um produto existente no catálogo.')}
+ if(!okD(f.val))return er('Informe uma validade válida (dd/mm/aaaa).');
+ const qs=String(f.qtd).trim();if(!/^\d+$/.test(qs)||+qs<1||+qs>1000000)return er('Quantidade deve ser um número inteiro maior que zero.');
+ const cod=String(f.cod||'').trim().slice(0,60)||null;
+ if(f.m=='new'){const lj=VL.find(l=>l.id==f.loja),p=items.find(x=>x.i==f.prod.i);enq(uuid(),'ins',{loja_id:lj.id,loja_nome:lj.n,produto_i:p.i,produto_n:p.n,validade:f.val,qtd:+qs,codigo:cod});toast(navigator.onLine?'Lote salvo':'Lote salvo no aparelho · será enviado ao reconectar')}
+ else{const x=V().find(r=>r.id==f.id);if(!x||x.baixado_em){F8=null;close();return toast('Este lote não pode mais ser editado')}enq(f.id,'upd',{validade:f.val,qtd:+qs,codigo:cod},x.updated_at);toast('Alteração salva'+(navigator.onLine?'':' no aparelho'))}
+ F8=null;close();render()}
+/* ---------- ações ---------- */
+function baixa(x){ask({t:'Registrar baixa?',m:'O lote de <b>'+E(x.produto_n)+'</b> ('+E(x.loja_nome)+', validade '+fd(x.validade)+', qtd '+x.qtd+') sai dos alertas e vai para o histórico de baixados. O registro é mantido.',ok:'Registrar baixa',fn:()=>{close();const y=V().find(r=>r.id==x.id);if(!y||y.baixado_em)return toast('Lote já baixado');enq(x.id,'upd',{baixado_em:new Date().toISOString()},y.updated_at);toast('Baixa registrada'+(navigator.onLine?'':' no aparelho'))}})}
+function del(x){if(!canD())return;loadQ();const o=Q.find(q=>q.id==x.id);
+ if(o&&o.k=='ins')return ask({t:'Excluir lote?',m:'Este lote ainda não foi enviado. Ele será descartado deste aparelho.',ok:'Excluir',d:1,fn:()=>{close();Q=Q.filter(q=>q.id!=x.id);saveQ();render()}});
+ if(o)return toast('Aguarde a sincronização deste lote antes de excluir');
+ if(!navigator.onLine)return toast('A exclusão definitiva precisa de conexão');
+ ask({t:'Excluir definitivamente?',m:'O lote de <b>'+E(x.produto_n)+'</b> ('+E(x.loja_nome)+', validade '+fd(x.validade)+') será apagado e <b>não</b> ficará no histórico. Para manter o registro, use "Dar baixa". Essa ação não pode ser desfeita.',ok:'Excluir',d:1,fn:async()=>{close();
+  try{const r=await(await sbF('lotes?id=eq.'+encodeURIComponent(x.id)+'&updated_at=eq.'+encodeURIComponent(x.updated_at),{method:'DELETE',headers:{Prefer:'return=representation'}})).json();
+   if(r.length){C.rows=C.rows.filter(z=>z.id!=x.id);saveC();toast('Lote excluído')}else{const s=await getRow(x.id);if(!s){C.rows=C.rows.filter(z=>z.id!=x.id);saveC();toast('Lote já havia sido excluído')}else{putRow(s);saveC();toast('O lote foi alterado em outro aparelho. Revise e tente de novo.')}}}
+  catch(e){toast(net(e)?'Sem conexão: lote não excluído':'Erro ao excluir ('+e.message+')')}render()}})}
+vv.addEventListener('click',e=>{const f=e.target.closest('[data-v8f]');if(f){fl.s=f.dataset.v8f;lim=100;render();return}
+ const b=e.target.closest('[data-v8]');if(!b||b.disabled)return;const a=b.dataset.v8,x=b.dataset.id&&V().find(r=>r.id==b.dataset.id);
+ if(a=='rf')return sync();if(a=='new')return openF();if(a=='more'){lim+=100;return render()}
+ if(a=='ed'&&x)return openF(x);if(a=='bx'&&x)return baixa(x);if(a=='del'&&x)return del(x);
+ if(a=='dc'){ERR.splice(+b.dataset.i,1);saveQ();return render()}
+ if(a=='ra'){const er=ERR[+b.dataset.i],r=er&&C.rows.find(z=>z.id==er.id);if(!r||r.baixado_em)return;ERR.splice(+b.dataset.i,1);const d=Object.fromEntries(Object.entries(er.d).filter(([k])=>ED.includes(k)));enq(r.id,'upd',d,r.updated_at)}});
+vv.addEventListener('input',e=>{if(e.target.id=='v8q'){fl.q=e.target.value;lim=100;render()}});
+vv.addEventListener('change',e=>{if(e.target.id=='v8lj'){fl.l=e.target.value;lim=100;render()}});
+shE.addEventListener('input',e=>{if(sh=='v8'&&e.target.id=='v8fp'){rd();sug()}});
+shE.addEventListener('click',e=>{if(sh!='v8')return;const p=e.target.closest('[data-v8p]');if(p){rd();const it=items.find(x=>x.i==+p.dataset.v8p);if(it){F8.prod={i:it.i,n:it.n};F8.err='';drawF()}return}
+ const b=e.target.closest('[data-v8]');if(!b)return;if(b.dataset.v8=='cp'){rd();F8.prod=null;F8.pq='';drawF();const i=$('v8fp');i&&i.focus()}else if(b.dataset.v8=='sv')saveF()});
+shE.addEventListener('keydown',e=>{if(sh=='v8'&&e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.id!='v8fp'){e.preventDefault();saveF()}});
+/* ---------- navegação (mesmo padrão do Início) ---------- */
+function showV(){if(!me())return;view='v';selEnd();pd=null;sf=null;lm=false;hm=false;delOn=false;delKey='';CAT().forEach(e=>e&&(e.hidden=true));$('pv').hidden=true;const d=$('dv');if(d)d.hidden=true;vv.hidden=false;
+ [...$('tabs').children].forEach(b=>b.classList.remove('on'));lim=100;render();saveNav();bar();try{sessionStorage.setItem(KV,'1')}catch(e){}
+ if(!C.t||Date.now()-C.t>60000||Q.length)sync()}
+function goV(){if(view=='v')return window.scrollTo({top:0,behavior:'smooth'});showV();window.scrollTo(0,0)}
+const leave=()=>{vv.hidden=true;try{sessionStorage.removeItem(KV)}catch(e){}};
+const _sv=setView;setView=function(){leave();return _sv.apply(this,arguments)};
+const _ni=MP3.nav.i;if(_ni)MP3.nav.i=function(){if(view=='v'){leave();view='c'}return _ni.apply(this,arguments)};
+const dvE=$('dv');if(dvE)new MutationObserver(()=>{if(!dvE.hidden&&!vv.hidden){vv.hidden=true;if(view=='v')view='i'}}).observe(dvE,{attributes:true,attributeFilter:['hidden']});
+let mine=false;const root=()=>$('cg').hidden&&!sh&&!(selOn||S.size||PS.size);
+const _ht=hTop;hTop=function(){if(view=='v'&&root()){mine=false;leave();if(role&&MP3.nav.i){view='c';return MP3.nav.i()}view='c';const t=document.querySelector('#tabs [data-v="c"]');return t&&t.click()}return _ht.apply(this,arguments)};
+setInterval(()=>{if(hIgn||hD||hDepth())return;if(!mine&&view=='v'){history.pushState({d:0,mp8:1},'');mine=true}else if(mine&&view!='v'){mine=false;hIgn=1;history.back()}},150);
+const _sh=sheet;sheet=function(){const r=_sh.apply(this,arguments);if(sh=='v8')drawF();else if(sh!='q')F8=null;return r};
+const _dr=draw;draw=function(){const r=_dr.apply(this,arguments);if(view=='v')render();return r};
+const _ro=applyRO;applyRO=function(){const r=_ro.apply(this,arguments);if(role&&uid){SS={uid,role,nm};sv(KS,SS)}loadQ();bv.hidden=!me();
+ if(!me()&&view=='v'){leave();view='c';const t=document.querySelector('#tabs [data-v="c"]');t&&t.click()}
+ else if(role&&goV0){goV0=false;showV()}else if(role)sync();render();return r};
+const _lo=doLogout;doLogout=function(){SS=null;try{localStorage.removeItem(KS)}catch(e){}return _lo.apply(this,arguments)};
+MP3.nav.v=goV;
+window.addEventListener('online',()=>{st='';sync()});window.addEventListener('offline',()=>{st='off';render();bv.hidden=!me()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(view=='v'||Q.length))sync()});
+let dK=hoje();setInterval(()=>{const h=hoje();if(h!=dK){dK=h;render()}if(Q.length&&!busy&&navigator.onLine)flush()},30000);
+let tk='';try{tk=JSON.parse(localStorage.getItem('catalogo-auth-v1')||'null').r}catch(e){}
+let w=null;try{w=sessionStorage.getItem(KV)}catch(e){}
+loadQ();bv.hidden=!me();if(w&&tk){if(role)showV();else goV0=true}else if(w&&me())showV();
+window.MP8={sync,flush,pull,state:()=>({C,Q,ERR,VL,st,busy}),render}})();
 </script></body></html>
