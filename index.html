@@ -1266,10 +1266,10 @@ function ofGoogle(){const x=items.find(v=>v.i==sel);const q=(($('ofq')||{}).valu
 function ofJpeg(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{ok(c.toDataURL('image/jpeg',.9))}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Não consegui abrir essa imagem'))};im.src=u})}
 async function ofBlob(b,fonte){try{ofFoto({dados:await ofJpeg(b),fonte},'Foto aplicada')}catch(e){toast(e.message)}}
 async function ofColar(){try{if(navigator.clipboard&&navigator.clipboard.read){const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find(v=>/^image\//.test(v));if(t)return ofBlob(await it.getType(t),'colada')}}
- const tx=navigator.clipboard&&navigator.clipboard.readText?(await navigator.clipboard.readText()).trim():'';if(/^https:\/\//.test(tx)){const l=$('ofl');if(l)l.value=tx;return ofLink()}
+ const tx=navigator.clipboard&&navigator.clipboard.readText?(await navigator.clipboard.readText()).trim():'';if(/^data:image\//.test(tx))return ofBlob(await (await fetch(tx)).blob(),'colada');if(/^https?:\/\//.test(tx)){const l=$('ofl');if(l)l.value=tx;return ofLink()}
  toast('Nada para colar. No Google, toque e segure a foto e escolha "Copiar imagem".')}
  catch(e){toast('Toque e segure no campo do link e escolha "Colar".');const l=$('ofl');if(l)l.focus()}}
-function ofLink(){const v=(($('ofl')||{}).value||'').trim();if(!/^https:\/\/\S+$/.test(v)){toast('Cole um link que comece com https://');return}ofFoto({url:v},'Foto aplicada')}
+function ofLink(){const v=(($('ofl')||{}).value||'').trim();if(/^data:image\//.test(v))return fetch(v).then(r=>r.blob()).then(b=>ofBlob(b,'colada')).catch(()=>toast('Não consegui ler essa imagem'));if(!/^https?:\/\/\S+$/.test(v)){toast('Cole um link que comece com https://');return}ofFoto({url:v},'Foto aplicada')}
 function ofGal(){let f=$('ofg');if(!f){f=document.createElement('input');f.type='file';f.accept='image/*';f.id='ofg';f.hidden=true;document.body.appendChild(f);f.onchange=e=>{const a=e.target.files[0];e.target.value='';if(a)ofBlob(a,'arquivo')}}f.click()}
 document.addEventListener('paste',e=>{if(sh!='of'||!adm||OF.busy)return;const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();ofBlob(fs[0],'colada')}});
 function ofDraw(){const shE=$('sh');if(sh!='of'||!shE)return;const x=items.find(v=>v.i==sel);if(!x){sh=null;return sheet()}
@@ -1293,6 +1293,7 @@ async function ofFoto(p,ok,forcar){const x=items.find(v=>v.i==sel);if(!x||OF.bus
  OF.busy='Aplicando a foto (até 20 s)...';ofDraw();
  try{const j=await ofCall(Object.assign({acao:'foto',i:x.i,forcar:!!forcar},p));
   if(j.baixa){OF.busy='';cfg={p:'of',t:'Foto com resolução baixa',m:E(j.erro),fn:()=>{sh='of';sheet();ofFoto(p,ok,true)}};sh='q';return sheet()}
+  if(!j.ok&&p.url&&!p.tent&&!/openfoodfacts|openbeautyfacts|openproductsfacts/.test(p.url)){try{const r=await fetch(p.url,{mode:'cors'});if(r.ok){const d=await ofJpeg(await r.blob());OF.busy='';return ofFoto({dados:d,fonte:'colada',tent:1},ok,forcar)}}catch(e){}}
   if(!j.ok)throw new Error(j.erro||'Falha ao aplicar');
   imgs[x.i]=j.url;sbSeen[x.i]=j.url;try{localStorage.setItem(KI,JSON.stringify(imgs))}catch(e){}
   await ofEspera();await conciliar(null,true);OF.busy='';toast(ok);sh='i';sheet()}
