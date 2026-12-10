@@ -1,5 +1,10 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Market Pages</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#08130D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Market Pages">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#151C19;--card:#202925;--card2:#252D29;--bd:#35413A;--ac:#398A45;--ac2:#65A66C;--fg:#F2F3EB;--mu:#B5BDB6;--rd:#e5534b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -146,6 +151,7 @@ input,select,textarea{font-size:16px!important}
 .tbtn{width:40px;height:40px}
 }
 .cf20{display:block;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(245,177,66,.45);background:rgba(245,177,66,.12);color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}.cf20i{padding:10px 0;border-bottom:1px solid var(--bd);overflow-wrap:anywhere}.cf20v>div{min-width:0}.cf20v{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0;font-size:13px;overflow-wrap:anywhere}.cf20v small{color:var(--mu);display:block}.cf20b{display:flex;gap:8px;flex-wrap:wrap}.cf20b .btn{flex:1;min-width:130px;margin:0}
+.ofbt{display:flex;align-items:center;justify-content:center;gap:8px}.ofs{display:flex;gap:8px;margin:10px 0}.ofs input{flex:1;min-width:0;font-size:16px}.ofh{font-size:14px;margin:14px 0 6px;color:var(--mu);font-weight:600}.ofc{display:flex;gap:12px;padding:10px;border:1px solid var(--bd);border-radius:14px;background:var(--card2);margin-bottom:8px}.ofi{flex:0 0 76px;height:76px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}.ofi img{width:100%;height:100%;object-fit:contain}.oft{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.oft small{color:var(--mu);font-size:12px}.ofb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ofb .mini{font-size:13px;padding:8px 10px;min-height:36px;text-decoration:none;color:inherit;display:inline-flex;align-items:center}.mini.pri{background:var(--ac);border-color:var(--ac);color:#fff}.ofm{padding:12px 0;color:var(--mu);font-size:14px}.ofl{color:#f5b142!important}.ofcr{margin-top:12px;font-size:12px}
 </style>
 <style id="mp2">
 /* ===== MARKET PAGES 2.0 · ETAPA 1: identidade visual (somente CSS) ===== */
@@ -771,7 +777,7 @@ $('cnt').textContent=r.length+' produto(s)';$('cnt').title='Segure um produto (o
 $('grid').innerHTML=r.map(x=>`<button class="card${x.s=='d'?' off':''}${S.has(x.i)?' sel':''}" data-i="${x.i}"><span class="ck" data-k="1">${S.has(x.i)?'✓':''}</span><div class="ph">${pic(x.i,x.c)}</div><div class="nm">${E(x.n)}</div></button>`).join('')||'<div class="empty" style="grid-column:1/-1">Nada encontrado.<br>Se o produto não existe, toque em “+ Adicionar”.</div>'}
 function sheet(){const o=$('ov');if(!sh){o.hidden=true;return}o.hidden=false;o.classList.toggle('mid',sh=='q'||sh=='c'||sh=='L');let h='<div class="grab"></div>';
 if(sh=='i'){const x=items.find(v=>v.i==sel);if(!x){sh=null;return sheet()}
-if(!adm)h+=`<div class="big" style="cursor:default">${pic(x.i,x.c)}</div><div class="cat">${E(x.c)}</div><h2 style="text-align:center">${E(x.n)}</h2><p class="cat">${E(tp(x)||'')}</p>${x.b?'<p class="cat">Código: '+E(x.b)+'</p>':''}${fcred(x.i)}<button class="btn" data-a="x">Fechar</button>`;else h+=`<div class="big" data-a="ph">${pic(x.i,x.c)}${imgs[x.i]?`<button class="tbtn" data-a="rp" aria-label="Remover foto">${ic('trash',18)}</button>`:''}<em>${ic('camera',16)}${imgs[x.i]?'Trocar foto':'Adicionar foto'}</em></div><div class="cat">${E(x.c)}</div>
+if(!adm)h+=`<div class="big" style="cursor:default">${pic(x.i,x.c)}</div><div class="cat">${E(x.c)}</div><h2 style="text-align:center">${E(x.n)}</h2><p class="cat">${E(tp(x)||'')}</p>${x.b?'<p class="cat">Código: '+E(x.b)+'</p>':''}${fcred(x.i)}<button class="btn" data-a="x">Fechar</button>`;else h+=`<div class="big" data-a="ph">${pic(x.i,x.c)}${imgs[x.i]?`<button class="tbtn" data-a="rp" aria-label="Remover foto">${ic('trash',18)}</button>`:''}<em>${ic('camera',16)}${imgs[x.i]?'Trocar foto':'Adicionar foto'}</em></div>${sbOn?'<button class="btn ofbt" data-of="abrir">'+'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+' Buscar foto e código (Open Food Facts)</button>':''}<div class="cat">${E(x.c)}</div>
 <label>Nome do produto</label><input id="en" value="${E(x.n)}"><label>Categoria</label><select id="ec">${CATS.map(c=>`<option${c==x.c?' selected':''}>${E(c)}</option>`).join('')}</select><label>Subcategoria / tipo (opcional)</label><input id="et" value="${E(x.t||'')}" placeholder="${E(tp(x)||'ex: Lata, Long Neck, Garrafa')}"><label>Código de barras (EAN, opcional)</label><input id="eb" inputmode="numeric" maxlength="14" autocomplete="off" value="${E(x.b||'')}" placeholder="ex: 7891000100103">${fcred(x.i)}<button class="btn ok" data-a="ok">OK</button>`+
 
 `<button class="btn" data-a="tg">${x.s=='a'?'Tirar de linha (Fora de Linha)':'Voltar para Em Linha'}</button><button class="btn tr" data-a="de" aria-label="Apagar">${ic('trash',20)}</button><button class="btn" data-a="x">Fechar</button>`}
@@ -784,7 +790,7 @@ if(sh=='b')h+=`<h2>Ler código de barras</h2>${bc.cam?'<video id="bv" playsinlin
 if(sh=='b2')h+=`<h2>Confirmar produto</h2><div class="big" style="cursor:default">${bc.img?'<img src="'+bc.img+'" alt="">':ic('package',38)}</div>${bc.code?'<div class="cat">Código: '+E(bc.code)+'</div>':''}${bc.dup?'<p style="color:#e5b455">Parece já cadastrado: '+E(bc.dup)+'</p>':''}<label>Nome do produto</label><input id="bcn" value="${E(bc.name||'')}"><label>Categoria</label><select id="bcat">${CATS.map(c=>`<option${c==bc.cat?' selected':''}>${E(c)}</option>`).join('')}</select><button class="btn ok" data-a="bk">${bc.dup?'Adicionar mesmo assim':'OK'}</button><button class="btn" data-a="bx">Voltar</button>`;
 if(sh=='b3')h+=`<h2>Qual é o produto?</h2><p class="mu">Texto lido da embalagem. Escolha o mais parecido:</p><div class="sg" style="max-height:260px">${bc.cand.map((o,i)=>`<div class="so" data-a="bp" data-i="${i}"><span>${E(o.n)}</span><small>${E(o.c)}</small></div>`).join('')}</div><button class="btn" data-a="bt">Nenhum: usar o texto lido</button><button class="btn" data-a="bx">Voltar</button>`;
 if(sh=='L')h+=sbTok?'<h2>Minha conta</h2><p>'+E(nm||'Sem nome')+'</p><p class="mu">Perfil: '+E(role||'—')+'</p><button class="btn pri" data-a="lo">Sair</button><button class="btn" data-a="x">Fechar</button>':'<h2>Entrar</h2><label>E-mail</label><input id="le" type="email" autocomplete="username"><label>Senha</label><input id="lp" type="password" autocomplete="current-password"><p class="mu" id="lm"></p><button class="btn pri" data-a="lg">Entrar</button><button class="btn cn" data-a="x">Cancelar</button>';
-$('sh').innerHTML=h}
+$('sh').innerHTML=h;if(sh=='of')ofDraw();else if(sh=='cf20')cf20Draw()}
 const close=()=>{stopCam();sh=null;sel=null;sheet();draw()};
 let qt;$('q').oninput=e=>{q=e.target.value;fs=null;ft=null;clearTimeout(qt);qt=setTimeout(draw,120)};
 $('seg').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;fs=null;ft=null;selEnd();draw();bar()}};
@@ -1203,7 +1209,7 @@ function mesclaItens(B,L,R,cf){const bm=new Map(B.map(x=>[x.i,x])),lm=new Map(L.
   const m=C20(r);new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{const bv=b[k],lv=l[k],rv=r[k];if(EQ20(lv,bv)||EQ20(lv,rv))return;if(EQ20(rv,bv)){if(lv===undefined)delete m[k];else m[k]=C20(lv);return}cf.push({i:r.i,n:r.n,campo:k,servidor:rv===undefined?null:rv,aparelho:lv===undefined?null:lv})});out.push(m)}
  for(const l of L){if(rm.has(l.i))continue;const b=bm.get(l.i);if(!b){out.push(C20(l));continue}if(!EQ20(l,b))cf.push({i:l.i,n:l.n,campo:'produto',servidor:null,aparelho:l})}
  novos.forEach(n=>out.push(n));return{out,ren,mx}}
-async function conciliar(rows){RC20=RC20.filter(t=>Date.now()-t<120000);if(RC20.length>=5){sbSt('● alterações pendentes: catálogo mudando muito, toque em Atualizar');return}RC20.push(Date.now());
+async function conciliar(rows,quiet){RC20=RC20.filter(t=>Date.now()-t<120000);if(RC20.length>=5){sbSt('● alterações pendentes: catálogo mudando muito, toque em Atualizar');return}RC20.push(Date.now());
  try{sbSt('● catálogo atualizado em outro aparelho: combinando...');if(!rows)rows=await(await sbF('kv?select=key,value,rev')).json();
   const m={};rows.forEach(r=>m[r.key]=r.value);const B=BASE20||{items:[],cats:[],imgs:{}},cf=[],R=Array.isArray(m.items)?m.items:[];
   const r1=mesclaItens(B.items||[],items,R,cf);ISEQ=Math.max(ISEQ,r1.mx,+m.iseq||-1);
@@ -1216,7 +1222,7 @@ async function conciliar(rows){RC20=RC20.filter(t=>Date.now()-t<120000);if(RC20.
   try{localStorage.setItem(K,JSON.stringify(items));localStorage.setItem(KI,JSON.stringify(imgs));localStorage.setItem('catalogo-cats-v1',JSON.stringify(CATS));localStorage.setItem('mp-iseq',String(ISEQ))}catch(e){}
   DQ={};sbDirty={};if(!EQ20(items,R))sbDirty.items=DQ.items=1;if(!EQ20(CATS,RC))sbDirty.cats=DQ.cats=1;if(!EQ20(imgs,RI))sbDirty.imgs=DQ.imgs=1;svJ(KD20,DQ);
   sbReady=true;if(cat&&!CATS.includes(cat))cat='';draw();cf20Bar();
-  toast(cf.length?'O catálogo foi atualizado em outro aparelho. '+cf.length+' alteração(ões) deste aparelho ficaram em conflito para você decidir.':'O catálogo foi atualizado em outro aparelho. Suas alterações foram combinadas.');
+  if(!quiet||cf.length)toast(cf.length?'O catálogo foi atualizado em outro aparelho. '+cf.length+' alteração(ões) deste aparelho ficaram em conflito para você decidir.':'O catálogo foi atualizado em outro aparelho. Suas alterações foram combinadas.');
   if(Object.keys(sbDirty).length){clearTimeout(sbT);sbT=setTimeout(sbPush,300)}else sbSt('● online')}
  catch(e){sbSt('● alterações pendentes (não foi possível sincronizar: '+(e&&e.message||e)+')');clearTimeout(sbT);sbT=setTimeout(()=>conciliar(),15000)}}
 addEventListener('online',()=>{if(gIsOpen()&&sbOn&&adm&&Object.keys(DQ).length&&!sbBusy&&!Object.keys(sbDirty).length)sbPull()});
@@ -1224,7 +1230,7 @@ addEventListener('online',()=>{if(gIsOpen()&&sbOn&&adm&&Object.keys(DQ).length&&
 function cf20Bar(){let b=$('cf20');const cp=ldJ(KCP20,null),n=CF20.length;if(!n&&!cp){if(b)b.hidden=true;return}if(!b){const w=document.querySelector('main > .wrap');if(!w)return;b=document.createElement('button');b.id='cf20';b.type='button';b.className='cf20';w.parentNode.insertBefore(b,w)}
  b.hidden=false;b.textContent=n?'⚠ '+n+' alteração(ões) deste aparelho em conflito · Resolver':'ⓘ Cópia anterior deste aparelho guardada · Ver'}
 function cf20V(c,v){if(v==null)return c.campo=='produto'?'(produto excluído)':c.campo=='foto'?'(sem foto)':'(vazio)';if(c.campo=='foto')return'<img src="'+E(String(v))+'" alt="" style="width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px">';if(c.campo=='produto')return E(v.n||'produto')+(v.b?' · '+E(v.b):'');return E(typeof v=='object'?JSON.stringify(v):String(v))}
-function cf20Open(){sh='cf20';sheet();cf20Draw()}
+function cf20Open(){sh='cf20';sheet()}
 function cf20Draw(){const shE=$('sh');if(sh!='cf20'||!shE)return;const cp=ldJ(KCP20,null),L={n:'Nome',c:'Categoria',b:'Código de barras',t:'Tipo',s:'Situação',l:'Linha',foto:'Foto',produto:'Produto'};
  let h='<div class="grab"></div><h2>Alterações em conflito</h2><p class="mu">O catálogo foi alterado em outro aparelho enquanto este tinha mudanças pendentes. Nada foi apagado: escolha qual valor fica.</p>';
  h+=CF20.map(c=>'<div class="cf20i"><b>'+E(c.n||('#'+c.i))+'</b> · '+E(L[c.campo]||c.campo)+'<div class="cf20v"><div><small>No servidor (atual)</small><div>'+cf20V(c,c.servidor)+'</div></div><div><small>Neste aparelho</small><div>'+cf20V(c,c.aparelho)+'</div></div></div><div class="cf20b"><button class="btn" data-cf="s" data-id="'+c.id+'">Manter do servidor</button><button class="btn" data-cf="a" data-id="'+c.id+'">Usar deste aparelho</button></div></div>').join('');
@@ -1239,6 +1245,46 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('#cf20,[data-cf
    else{const x=items.find(z=>z.i==c.i);if(!x){toast('Esse produto não existe mais no catálogo')}else{if(c.campo=='b'&&c.aparelho&&items.some(z=>z.i!=c.i&&z.b==c.aparelho)){toast('Código já usado em outro produto');return}if(c.aparelho==null)delete x[c.campo];else x[c.campo]=C20(c.aparelho);save()}}}
   CF20=CF20.filter(x=>x.id!=c.id);svJ(KC20,CF20)}
  draw();cf20Bar();if(!CF20.length&&!ldJ(KCP20,null)){close();toast('Conflitos resolvidos')}else cf20Draw()});
+/* ===== ETAPA 21: buscar foto e código no Open Food Facts dentro da edição do produto =====
+   A busca e o tratamento da foto rodam no servidor (função catalogo-busca, só admin). A foto aplicada vira 600×600 em fundo branco,
+   a anterior fica preservada no Storage e tudo é registrado em catalogo_aplicacoes. O código passa pela mesma validação do campo EAN. */
+var OF={q:'',st:'',res:[],sug:[],msg:'',busy:''};
+async function ofCall(body){await sbTk();if(!sbTok)throw new Error('Entre novamente');const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);
+ try{const r=await fetch(SB_URL+'/functions/v1/catalogo-busca',{method:'POST',signal:ac.signal,headers:{apikey:SB_KEY,Authorization:'Bearer '+sbTok,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('erro '+r.status));return j}
+ catch(e){throw new Error(e&&e.name=='AbortError'?'A busca demorou demais. Tente de novo.':navigator.onLine===false?'Sem conexão com a internet':(e&&e.message||'Falha na busca'))}finally{clearTimeout(t)}}
+function ofOpen(){const x=items.find(v=>v.i==sel);if(!x)return;OF={q:x.n,st:'',res:[],sug:[],msg:'',busy:''};sh='of';sheet();ofBuscar(true)}
+async function ofBuscar(sug){const x=items.find(v=>v.i==sel);if(!x)return;const inp=$('ofq');if(inp)OF.q=inp.value.trim();if(!OF.q)return;OF.st='load';OF.msg='';ofDraw();
+ try{const j=await ofCall({acao:'buscar',q:OF.q,i:x.i,sug:!!sug});OF.res=j.resultados||[];if(sug)OF.sug=(j.sugestoes||[]).filter(s=>s.foto||s.code);OF.msg=j.erro||'';OF.st='ok'}catch(e){OF.st='erro';OF.msg=e.message}
+ if(sh=='of')ofDraw()}
+const ofTh=u=>u?String(u).replace(/\.full\.jpg$/,'.400.jpg'):'';
+function ofCard(r,k,tipo){const x=items.find(v=>v.i==sel)||{},low=r.w&&Math.max(r.w,r.h||0)<450,mesmo=r.code&&String(x.b||'')==r.code;
+ return '<div class="ofc"><div class="ofi">'+(r.foto?'<img loading="lazy" src="'+E(ofTh(r.foto))+'" alt="">':'<span class="mu">sem foto</span>')+'</div><div class="oft"><b>'+E(r.nome||'(sem nome)')+'</b><small>'+E([r.marca,r.qtd].filter(Boolean).join(' · '))+'</small>'+
+ (r.code?'<small>Código '+E(r.code)+(mesmo?' · já é o deste produto':'')+'</small>':'')+(r.foto&&r.w?'<small class="'+(low?'ofl':'')+'">Foto '+r.w+'×'+(r.h||'?')+(low?' · resolução baixa':'')+'</small>':'')+
+ '<div class="ofb">'+(r.foto&&r.code&&!mesmo?'<button class="mini pri" data-of="fc" data-t="'+tipo+'" data-k="'+k+'">Foto e código</button>':'')+(r.code&&!mesmo?'<button class="mini" data-of="c" data-t="'+tipo+'" data-k="'+k+'">Só o código</button>':'')+(r.foto?'<button class="mini" data-of="f" data-t="'+tipo+'" data-k="'+k+'">Só a foto</button>':'')+(r.foto?'<a class="mini" href="'+E(r.foto)+'" target="_blank" rel="noopener">Ver original</a>':'')+'</div></div></div>'}
+function ofDraw(){const shE=$('sh');if(sh!='of'||!shE)return;const x=items.find(v=>v.i==sel);if(!x){sh=null;return sheet()}
+ let h='<div class="grab"></div><h2>Buscar foto e código</h2><p class="mu">'+E(x.n)+(x.b?' · código atual '+E(x.b):'')+'</p><form class="ofs" onsubmit="event.preventDefault();ofBuscar(false)"><input id="ofq" type="search" enterkeyhint="search" value="'+E(OF.q)+'" placeholder="Nome ou código de barras" autocomplete="off"><button class="mini pri" type="submit">Buscar</button></form>';
+ if(OF.busy)h+='<p class="ofm">'+E(OF.busy)+'</p>';
+ if(OF.sug.length)h+='<h3 class="ofh">Sugestão das pesquisas</h3>'+OF.sug.map((r,k)=>ofCard(r,k,'s')).join('');
+ if(OF.st=='load')h+='<p class="ofm">Buscando no Open Food Facts...</p>';
+ else if(OF.st=='erro')h+='<p class="ofm ofl">'+E(OF.msg)+'</p><button class="btn" data-of="b">Tentar de novo</button>';
+ else if(OF.st=='ok'){h+='<h3 class="ofh">Resultados</h3>';h+=OF.res.length?OF.res.map((r,k)=>ofCard(r,k,'r')).join(''):'<p class="ofm">Nada encontrado. Tente só a marca e o tipo (ex: "heineken lata") ou o código de barras.</p>';if(OF.msg)h+='<p class="ofm ofl">'+E(OF.msg)+'</p>'}
+ h+='<p class="mu ofcr">Fotos e dados: Open Food Facts (licença CC BY-SA). A foto atual não é apagada: fica guardada no histórico.</p><button class="btn" data-of="v">Voltar ao produto</button>';
+ shE.innerHTML=h}
+async function ofEspera(){for(let k=0;k<60&&sbBusy;k++)await new Promise(r=>setTimeout(r,250))}
+async function ofAplicar(a,r,forcar){const x=items.find(v=>v.i==sel);if(!x||OF.busy)return;
+ if(a!='f'){const bm=eanMsg(String(r.code||''),x.i);if(bm){toast(bm);return}}
+ if(a=='c'){x.b=r.code;save();draw();toast('Código '+r.code+' salvo. A foto atual foi mantida.');ofDraw();return}
+ if(a=='fc'){x.b=r.code;save();draw()}
+ OF.busy='Aplicando a foto (até 20 s)...';ofDraw();
+ try{const j=await ofCall({acao:'foto',i:x.i,url:r.foto,forcar:!!forcar,origem:{code:r.code,nome:r.nome,link:r.link,autor:r.autor}});
+  if(j.baixa){OF.busy='';cfg={p:'of',t:'Foto com resolução baixa',m:E(j.erro),fn:()=>{sh='of';sheet();ofAplicar('f',r,true)}};sh='q';return sheet()}
+  if(!j.ok)throw new Error(j.erro||'Falha ao aplicar');
+  imgs[x.i]=j.url;sbSeen[x.i]=j.url;try{localStorage.setItem(KI,JSON.stringify(imgs))}catch(e){}
+  await ofEspera();await conciliar(null,true);OF.busy='';toast(a=='fc'?'Foto e código aplicados':'Foto aplicada');sh='i';sheet()}
+ catch(e){OF.busy='';toast(e.message);ofDraw()}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-of]');if(!b||!adm)return;const a=b.dataset.of;
+ if(a=='abrir')return ofOpen();if(a=='b')return ofBuscar(false);if(a=='v'){sh='i';return sheet()}
+ const L=b.dataset.t=='s'?OF.sug:OF.res,r=L[+b.dataset.k];if(r)ofAplicar(a,r)});
 /* Etapa 12: helpers (dono do item por id permanente; numeração que não volta; trava do catálogo; mensagens) */
 var ISEQ=+(function(){try{return localStorage.getItem('mp-iseq')}catch(e){return null}})();if(!isFinite(ISEQ))ISEQ=-1;var catOkSmall=false;
 function meu(x){return x&&x.pu?x.pu===uid:!!nm&&x.por==nm}
@@ -2061,6 +2107,8 @@ new MutationObserver(go).observe(vv,{attributes:true,attributeFilter:['hidden','
 .e16-ok{color:#5fe39a}.e16-no{color:#ff8a83}.e16-at{color:#f5b142}.e16-un{color:var(--mu)}
 .e16-v{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;line-height:1.4;overflow-wrap:anywhere}.e16-v b{color:var(--mu);font-weight:600}
 .e16-l{font-size:12px;color:var(--mu);border-bottom:1px solid var(--bd-in,var(--bd));padding:6px 0;overflow-wrap:anywhere}
+/* Etapa 21: iOS/Android — campo com letra menor que 16px faz o iPhone dar zoom ao tocar */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
 </style>
 <script id="mp16">
 /* Etapa 16: área "Enriquecimento do Catálogo" — somente administradores, somente consulta (nada é aplicado ao catálogo). */
