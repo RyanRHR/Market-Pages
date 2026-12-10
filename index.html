@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Market Pages</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#08130D">
-<script>try{if(localStorage.getItem("mp-tema")=="escuro"){document.documentElement.dataset.tema="escuro";document.querySelector('meta[name="theme-color"]').content="#0B0D0C"}}catch(e){}</script>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0B0D0C">
+<script>/* Etapa 27: Escuro é o padrão; Verde só se a pessoa escolheu */document.documentElement.dataset.tema="escuro";try{if(localStorage.getItem("mp-tema")=="verde"){delete document.documentElement.dataset.tema;document.querySelector('meta[name="theme-color"]').content="#08130D"}}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Market Pages">
