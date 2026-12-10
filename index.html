@@ -1221,7 +1221,7 @@ async function conciliar(rows){RC20=RC20.filter(t=>Date.now()-t<120000);if(RC20.
  catch(e){sbSt('● alterações pendentes (não foi possível sincronizar: '+(e&&e.message||e)+')');clearTimeout(sbT);sbT=setTimeout(()=>conciliar(),15000)}}
 addEventListener('online',()=>{if(gIsOpen()&&sbOn&&adm&&Object.keys(DQ).length&&!sbBusy&&!Object.keys(sbDirty).length)sbPull()});
 /* aviso discreto + resolução manual dos conflitos (nada é apagado sem decisão) */
-function cf20Bar(){let b=$('cf20');const cp=ldJ(KCP20,null),n=CF20.length;if(!n&&!cp){if(b)b.hidden=true;return}if(!b){const g=$('grid');if(!g)return;b=document.createElement('button');b.id='cf20';b.type='button';b.className='cf20';g.parentNode.insertBefore(b,g)}
+function cf20Bar(){let b=$('cf20');const cp=ldJ(KCP20,null),n=CF20.length;if(!n&&!cp){if(b)b.hidden=true;return}if(!b){const w=document.querySelector('main > .wrap');if(!w)return;b=document.createElement('button');b.id='cf20';b.type='button';b.className='cf20';w.parentNode.insertBefore(b,w)}
  b.hidden=false;b.textContent=n?'⚠ '+n+' alteração(ões) deste aparelho em conflito · Resolver':'ⓘ Cópia anterior deste aparelho guardada · Ver'}
 function cf20V(c,v){if(v==null)return c.campo=='produto'?'(produto excluído)':c.campo=='foto'?'(sem foto)':'(vazio)';if(c.campo=='foto')return'<img src="'+E(String(v))+'" alt="" style="width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px">';if(c.campo=='produto')return E(v.n||'produto')+(v.b?' · '+E(v.b):'');return E(typeof v=='object'?JSON.stringify(v):String(v))}
 function cf20Open(){sh='cf20';sheet();cf20Draw()}
