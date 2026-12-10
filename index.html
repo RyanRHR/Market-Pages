@@ -691,7 +691,7 @@ body.fab-min .fab,body.fab-min .v8-fab{padding:0;width:56px;justify-content:cent
 body.fab-off .fab,body.fab-off .v8-fab{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.fab,.v8-fab{transition:none}}
 /* Etapa 14: "Novo lote" nunca fica por cima de um botão: a linha de botões do lote reserva a faixa do botão compacto; se ainda houver choque, fica compacto ou some */
-#vv .v8-ia{padding-right:var(--fabg,0px)}#vv .v8-ia .mini{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}
+#vv .v8-ia{padding-right:var(--fabg,0px)}#vv .v8-tb{padding-right:var(--fabt,0px)}#vv .v8-tb select{flex:0 0 auto;max-width:46%}#vv .v8-tb .v8-q{min-width:0;flex:1}#vv .v8-ia .mini{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}
 #vv .v8-fab.v8c span{display:none}#vv .v8-fab.v8c{padding:0;width:56px;justify-content:center}
 #vv .v8-fab.v8h{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
 </style></head><body>
@@ -2070,6 +2070,7 @@ function fit(){raf=0;const f=vv.querySelector('.v8-fab');if(!f||vv.hidden)return
  const cs=getComputedStyle(f);if(cs.display=='none')return;
  const fl=innerWidth-(parseFloat(cs.right)||0)-56-8,ia=vv.querySelector('.v8-ia');
  if(ia){const pr=parseFloat(getComputedStyle(ia).paddingRight)||0,g=Math.max(0,Math.ceil(ia.getBoundingClientRect().right-fl));if(Math.abs(g-pr)>.5)vv.style.setProperty('--fabg',g+'px')}
+ const tb=vv.querySelector('.v8-tb');/* Etapa 21: a linha loja+busca também reserva a faixa do botão (o + não cobre o campo) */if(tb){const g=Math.max(0,Math.ceil(tb.getBoundingClientRect().right-fl));if(Math.abs(g-(parseFloat(getComputedStyle(tb).paddingRight)||0))>.5)vv.style.setProperty('--fabt',g+'px')}
  f.classList.remove('v8c','v8h');if(document.body.classList.contains('fab-off'))return;
  const vis=e=>e!==f&&!f.contains(e)&&e.offsetParent!==null,all=[...vv.querySelectorAll('button,a[href],input,select,textarea')].filter(vis),lot=[...vv.querySelectorAll('.v8-it button')].filter(vis);
  /* mede a posição final (sem o deslocamento da animação) */
@@ -2081,100 +2082,5 @@ addEventListener('scroll',go,{passive:true});addEventListener('resize',go);
 new MutationObserver(go).observe(vv,{childList:true});new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
 new MutationObserver(go).observe(vv,{attributes:true,attributeFilter:['hidden','class']});go()})();
 </script>
-<style id="mp16c">
-/* ===== ETAPA 16: ENRIQUECIMENTO DO CATÁLOGO (piloto, só consulta, só admin). Remover este bloco e o script mp16 para reverter ===== */
-.e16 h2{margin-bottom:4px}.e16 .mu{margin:0 0 10px}
-.e16-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
-.e16-k div{padding:10px 12px;border-radius:var(--r-md,14px);background:var(--card2);border:1px solid var(--bd-in,var(--bd))}
-.e16-k b{display:block;font-size:20px;line-height:1.1}.e16-k span{font-size:12px;color:var(--mu)}
-.e16-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:6px}.e16-ch::-webkit-scrollbar{display:none}
-.e16-ch button{flex:none;min-height:36px;padding:6px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--bd-in,var(--bd));color:var(--fg);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
-.e16-ch button.on{background:var(--grad-ac,var(--ac));color:var(--on-ac,#fff);border-color:transparent}
-.e16-p{margin:8px 0;padding:10px 12px;border-radius:var(--r-md,14px);background:var(--card2);border:1px solid var(--bd-in,var(--bd))}
-.e16-ph{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;color:var(--fg);font:inherit;padding:0;background:none;border:0}
-.e16-ph .n{flex:1;min-width:0;font-weight:700;font-size:14px;overflow-wrap:anywhere}.e16-ph small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:2px}
-.e16-b{flex:none;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.08);color:var(--mu)}
-.e16-b.alta{background:rgba(61,220,132,.16);color:#5fe39a}.e16-b.media,.e16-b.conferencia{background:rgba(245,177,66,.16);color:#f5b142}.e16-b.baixa,.e16-b.candidato{background:rgba(229,83,75,.16);color:#ff8a83}
-.e16-c{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd-in,var(--bd))}
-.e16-cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.e16-cmp>div{min-width:0}.e16-cmp i{display:block;font-style:normal;font-size:11px;color:var(--ac2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.e16-im{aspect-ratio:1;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:12px;text-align:center}
-.e16-im img{width:100%;height:100%;object-fit:contain}
-.e16-f{margin-top:6px;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}.e16-f b{color:var(--mu);font-weight:600}
-.e16-m{margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--mu);line-height:1.4}
-.e16-o{font-size:11.5px;color:var(--mu);margin-top:6px;overflow-wrap:anywhere}.e16-o a{color:var(--ac2)}
-.e16-t{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.e16-t td{padding:3px 4px;border-bottom:1px solid var(--bd-in,var(--bd));vertical-align:top;overflow-wrap:anywhere}.e16-t td:first-child{color:var(--mu);width:38%}
-.e16-ok{color:#5fe39a}.e16-no{color:#ff8a83}.e16-at{color:#f5b142}.e16-un{color:var(--mu)}
-.e16-v{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;line-height:1.4;overflow-wrap:anywhere}.e16-v b{color:var(--mu);font-weight:600}
-.e16-l{font-size:12px;color:var(--mu);border-bottom:1px solid var(--bd-in,var(--bd));padding:6px 0;overflow-wrap:anywhere}
-/* Etapa 21: iOS/Android — campo com letra menor que 16px faz o iPhone dar zoom ao tocar */
-@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
-</style>
-<script id="mp16">
-/* Etapa 16: área "Enriquecimento do Catálogo" — somente administradores, somente consulta (nada é aplicado ao catálogo). */
-(()=>{const shE=document.getElementById('sh');let D=null,F='todos',A=null,ERR='',M='e18',LIM=40;
-const ST={processando:'Em pesquisa',erro_fonte:'Fonte indisponível (tentar de novo)',pendente:'Pendente',candidato:'Candidato (baixa)',alta:'Alta confiança',conferencia:'Conferência manual',sem_correspondencia:'Sem correspondência',rejeitado:'Rejeitado',erro:'Erro na fonte'};
-const NV={alta:'Alta',media:'Média',baixa:'Baixa'},RK={alta:3,media:2,baixa:1};
-const FC={adequada:'Foto adequada (≥600 px)',baixa_resolucao:'Foto em baixa resolução (<600 px)',sem_foto:'Sem fotografia'};
-const MK={brasil:'Venda no Brasil indicada pela fonte',gs1br:'Prefixo GS1 Brasil, sem país informado',exportacao:'Possível versão de exportação',estrangeiro:'Sem evidência de venda no Brasil',desconhecido:'País de venda não informado'};
-const CRN=[['marca','Marca'],['variante','Variante/sabor'],['quantidade','Peso/volume'],['embalagem','Embalagem'],['unidades','Unidades (pack)'],['nome','Palavras do nome'],['codigo','Código (dígito)'],['mercado','Mercado (Brasil)'],['extras','Palavras extras'],['conflito','Outro candidato']];
-const CRV={ok:['✓ confere','e16-ok'],diverge:['✗ diverge','e16-no'],atencao:['! atenção','e16-at'],desconhecido:['? sem dado','e16-un']};
-const fcl=c=>c.foto_classe||(!c.foto_url?'sem_foto':c.foto_largura&&Math.min(c.foto_largura,c.foto_altura)>=600?'adequada':'baixa_resolucao');
-const pf=c=>c.prefixo||(c.ean?(c.ean.length<13?c.ean.padStart(13,'0'):c.ean).slice(0,3):'');
-const ico='<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3a8 8 0 1 0 5.3 14l4.2 4.2"/><path d="M8 11h6M11 8v6"/></svg>';
-const thumb=u=>u?String(u).replace(/\.full\.jpg$/,'.400.jpg'):'';
-async function allC(){let o=0,a=[];for(;;){const p=await(await sbF('enriquecimento_candidatos?select=*&order=produto_i,rodada.desc,pontuacao.desc,id&limit=1000&offset='+o)).json();a=a.concat(p);if(p.length<1000)return a;o+=1000}}
-async function load(){ERR='';try{const [e,c,l]=await Promise.all([sbF('enriquecimento?select=*&order=produto_i'),allC(),sbF('enriquecimento_log?select=*&order=id.desc&limit=40')]);D={e:await e.json(),c,l:await l.json()}}catch(x){ERR=navigator.onLine?'Não foi possível carregar ('+String(x&&x.message||x).slice(0,60)+').':'Sem conexão: esta área funciona só online.'}draw()}
-function cands(i,p){const all=D.c.filter(c=>c.produto_i==i&&(p==null?(c.piloto||1)<3:(c.piloto||1)==p));if(!all.length)return[];const r=Math.max(...all.map(c=>c.rodada));return all.filter(c=>c.rodada==r).sort((a,b)=>(RK[b.nivel]-RK[a.nivel])||(b.pontuacao-a.pontuacao))}
-const best1=i=>cands(i,1)[0],best2=i=>cands(i,2)[0];
-function cmp12(e){const a=best1(e.produto_i),b=best2(e.produto_i),s1=e.status_piloto1,s2=e.status;if(!b&&e.reprocessar)return '<div class="e16-v"><b>Piloto 2:</b> aguardando pesquisa.</div>';
- const ca=a&&a.ean||'—',cb=b&&b.ean||'—',fa=a&&a.foto_url?'sim':'não',fb=b&&b.foto_url?'sim':'não';
- let why=s1==s2&&ca==cb?'Sem mudança':s1=='alta'&&s2!='alta'?'Rebaixado pelas novas regras (mercado/conflito/variante)':s2=='alta'&&s1!='alta'?'Promovido: atributos e venda no Brasil confirmados':ca!=cb?'Melhor candidato mudou':'Classificação mudou';
- const fix=s1=='alta'&&s2!='alta'&&a&&(a.mercado=='exportacao'||a.mercado=='estrangeiro'||!/brazil|brasil/i.test(a.paises||''))?'sim (falso alta removido)':'';
- return '<div class="e16-v"><b>Piloto 1:</b> '+E(ST[s1]||s1||'—')+' · código '+E(ca)+' · foto '+fa+'<br><b>Piloto 2:</b> '+E(ST[s2]||s2)+' · código '+E(cb)+' · foto '+fb+'<br><b>Motivo:</b> '+E(why)+(fix?'<br><b>Erro corrigido?</b> '+fix:'')+'</div>'}
-const cc=i=>M=='e18'?cands(i,3):cands(i),sx=e=>M=='e18'?e.e18_status:e.status,conf=i=>cc(i).some(c=>c.ean_conflito||(c.criterios&&c.criterios.conflito));
-function crit(c){const k=c.criterios||{};return '<table class="e16-t">'+CRN.filter(([x])=>k[x]).map(([x,t])=>{const v=CRV[k[x]]||[k[x],''];return '<tr><td>'+t+'</td><td class="'+v[1]+'">'+v[0]+'</td></tr>'}).join('')+'</table>'}
-function card(e){const cs=cc(e.produto_i),b=cs[0],it=items.find(x=>x.i==e.produto_i),cur=imgs[e.produto_i]||'',op=A==e.produto_i;
- let h='<div class="e16-p"><button class="e16-ph" data-e16a="'+e.produto_i+'" aria-expanded="'+op+'"><span class="n">'+E(e.nome_original)+'<small>#'+e.produto_i+' · '+E(e.categoria||'')+(b&&b.ean?' · código '+E(b.ean):'')+(b?' · '+E(FC[fcl(b)]):'')+(b&&b.fonte?' · '+E(b.fonte):'')+(conf(e.produto_i)?' · conflito':'')+'</small></span><span class="e16-b '+sx(e)+'">'+E(ST[sx(e)]||sx(e))+'</span></button>';
- if(op){h+='<div class="e16-c">';
-  if(it&&it.n!==e.nome_original)h+='<p class="e16-o">Nome atual no catálogo: '+E(it.n)+'</p>';
-  if(e.ultimo_erro)h+='<p class="e16-o">Última falha: '+E(e.ultimo_erro)+'</p>';
-  if(M=='e18'){h+='<div class="e16-v"><b>Investigação:</b> '+E(ST[e.e18_status]||e.e18_status)+(e.e18_pesquisa?' · '+new Date(e.e18_pesquisa).toLocaleString('pt-BR'):'')+' · '+(e.e18_buscas||0)+' busca(s)'+((e.e18_fontes||[]).length?'<br><b>Fontes consultadas:</b> '+E(e.e18_fontes.join(', ')):'')+(e.e18_erro?'<br><b>Falhas:</b> '+E(e.e18_erro):'')+'</div>'}else h+=cmp12(e);
-  if(!cs.length)h+='<p class="mu">'+(/pendente|processando|erro_fonte/.test(sx(e))?'Aguardando pesquisa.':'Nenhuma correspondência encontrada nas fontes consultadas.')+'</p>';
-  cs.forEach((c,k)=>{h+=(k?'<div class="e16-c">':'')+'<div class="e16-cmp"><div><i>Produto atual</i><div class="e16-im">'+(cur?'<img src="'+cur+'" alt="">':'sem foto')+'</div><div class="e16-f">'+E(e.nome_original)+'</div></div>'+
-   '<div><i>Encontrado '+(k+1)+' · <span class="e16-b '+c.nivel+'">'+NV[c.nivel]+' '+c.pontuacao+'</span></i><div class="e16-im">'+(c.foto_url?'<img src="'+E(thumb(c.foto_url))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'sem foto')+'</div><div class="e16-f">'+E(c.nome||'—')+'</div></div></div>'+
-   '<div class="e16-f"><b>Marca:</b> '+E(c.marca||'—')+' · <b>Quantidade:</b> '+E(c.quantidade||'—')+(c.embalagem?' · <b>Embalagem:</b> '+E(c.embalagem):'')+'<br><b>Código:</b> '+(c.ean?E(c.ean)+(c.ean_valido?' (dígito válido)':' (dígito inválido)')+' · <b>Prefixo:</b> '+E(pf(c))+(/^(789|790)$/.test(pf(c))?' (GS1 Brasil)':''):'—')+(c.ean_conflito?' · <b>Conflito:</b> '+E(c.ean_conflito):'')+'<br><b>Mercado:</b> '+E(MK[c.mercado]||'não avaliado (piloto 1)')+(c.paises?' · '+E(String(c.paises).slice(0,60)):'')+'<br><b>Foto:</b> '+E(FC[fcl(c)])+(c.foto_largura?' · '+c.foto_largura+'×'+c.foto_altura+' px':'')+'</div>'+crit(c)+
-   '<ul class="e16-m">'+(c.motivos||[]).map(m=>'<li>'+E(m)+'</li>').join('')+'</ul>'+
-   '<p class="e16-o">Fonte: '+E(c.fonte)+(c.url_origem?' · <a href="'+E(c.url_origem)+'" target="_blank" rel="noopener noreferrer">abrir na fonte</a>':'')+(c.foto_licenca?'<br>Licença da foto: '+E(c.foto_licenca)+(c.foto_atribuicao?' · '+E(c.foto_atribuicao.split(' — ')[0]):''):'')+'<br>Pesquisado em '+new Date(c.pesquisado_em).toLocaleString('pt-BR')+' · rodada '+c.rodada+' · piloto '+(c.piloto||1)+'</p>'+(k?'</div>':'')});
-  if(M!='e18')h+='<button class="btn" data-e16r="'+e.produto_i+'"'+(e.reprocessar||e.status=='pendente'?' disabled':'')+'>'+(e.reprocessar||e.status=='pendente'?'Na fila de pesquisa':'Pesquisar de novo')+'</button>';h+='</div>'}
- return h+'</div>'}
-function draw(){if(sh!='e16')return;let h='<div class="grab"></div><div class="e16"><h2>Enriquecimento do Catálogo</h2><p class="mu">'+(M=='e18'?'Etapa 18 · investigação completa':'Pilotos (Etapas 16 e 17)')+': resultados só para consulta. Nada é aplicado ao catálogo.</p>';
- if(!D){shE.innerHTML=h+(ERR?'<p class="mu">'+E(ERR)+'</p>':'<p class="mu">Carregando…</p>')+'<button class="btn" data-a="x">Fechar</button></div>';return}
- if(!D.e.some(e=>e.e18_status))M='pil';
- const E1=M=='e18'?D.e:D.e.filter(e=>e.no_piloto),lv=i=>{const c=cc(i)[0];return c?c.nivel:''},n=f=>E1.filter(f).length;
- // fotos por PRODUTO (classe da melhor foto, exclusiva) × por CANDIDATO (cada opção conta)
- const pfo=(i,u)=>{const l=cc(i).filter(c=>!u||c.nivel!='baixa');return l.some(c=>fcl(c)=='adequada')?'adequada':l.some(c=>fcl(c)=='baixa_resolucao')?'baixa_resolucao':'sem_foto'};
- const allc=E1.flatMap(e=>cc(e.produto_i)),pend=e=>/pendente|processando|erro_fonte/.test(e.e18_status);
- h+='<div class="e16-ch">'+[['e18','Etapa 18 ('+D.e.length+')'],['pil','Pilotos ('+D.e.filter(e=>e.no_piloto).length+')']].map(([k,t])=>'<button data-e16m="'+k+'" class="'+(M==k?'on':'')+'" aria-pressed="'+(M==k)+'"'+(k=='e18'&&!D.e.some(e=>e.e18_status)?' disabled':'')+'>'+t+'</button>').join('')+'</div>';
- if(M=='e18')h+='<div class="e16-k"><div><b>'+n(e=>!pend(e))+'/'+E1.length+'</b><span>investigados</span></div><div><b>'+n(pend)+'</b><span>pendentes ou com fonte indisponível</span></div><div><b>'+n(e=>e.e18_status=='alta')+' · '+n(e=>e.e18_status=='conferencia')+'</b><span>alta · conferência</span></div><div><b>'+n(e=>e.e18_status=='candidato')+' · '+n(e=>e.e18_status=='sem_correspondencia')+'</b><span>baixa · sem correspondência</span></div><div><b>'+n(e=>pfo(e.produto_i,1)=='adequada')+' · '+n(e=>pfo(e.produto_i,1)=='baixa_resolucao')+' · '+n(e=>!pend(e)&&pfo(e.produto_i,1)=='sem_foto')+'</b><span>produtos: foto ≥600 · &lt;600 · sem foto útil</span></div><div><b>'+allc.length+' · '+allc.filter(c=>c.foto_url).length+'</b><span>candidatos · fotos candidatas</span></div><div><b>'+allc.filter(c=>fcl(c)=='adequada').length+' · '+allc.filter(c=>fcl(c)=='baixa_resolucao').length+'</b><span>fotos candidatas ≥600 · &lt;600</span></div><div><b>'+n(e=>conf(e.produto_i))+'</b><span>produtos com conflito de código</span></div></div>';
- else h+='<div class="e16-k"><div><b>'+items.length+'</b><span>produtos no catálogo</span></div><div><b>'+n(e=>e.ultima_pesquisa)+'/'+E1.length+'</b><span>pesquisados no piloto</span></div><div><b>'+n(e=>cc(e.produto_i).length)+'</b><span>com candidatos</span></div><div><b>'+n(e=>cc(e.produto_i).some(c=>c.ean&&c.ean_valido))+'</b><span>com possível código</span></div><div><b>'+n(e=>cc(e.produto_i).some(c=>c.foto_url))+'</b><span>com possível foto</span></div><div><b>'+n(e=>e.status=='sem_correspondencia')+'</b><span>sem correspondência</span></div><div><b>'+n(e=>lv(e.produto_i)=='alta')+' · '+n(e=>lv(e.produto_i)=='media')+' · '+n(e=>lv(e.produto_i)=='baixa')+'</b><span>alta · média · baixa (melhor candidato)</span></div><div><b>'+n(e=>e.status=='erro'||e.ultimo_erro)+'</b><span>com falha na fonte</span></div><div><b>'+n(e=>e.status_piloto1=='alta')+' → '+n(e=>(e.status_piloto2||e.status)=='alta')+'</b><span>alta: piloto 1 → piloto 2</span></div><div><b>'+n(e=>pfo(e.produto_i)=='adequada')+' · '+n(e=>pfo(e.produto_i)=='baixa_resolucao')+' · '+n(e=>pfo(e.produto_i)=='sem_foto')+'</b><span>produtos (melhor foto): ≥600 · &lt;600 · sem</span></div></div>';
- const FL=M=='e18'?[['todos','Todos'],['alta','Alta'],['conferencia','Conferência'],['candidato','Baixa'],['sem_correspondencia','Sem correspondência'],['cf','Com foto'],['sf','Sem foto'],['f:adequada','Foto ≥600'],['f:baixa_resolucao','Foto <600'],['s:Open Food Facts','OFF'],['s:Open Beauty Facts','OBF'],['s:Open Products Facts','OPF'],['ni','Não investigados'],['cx','Com conflito'],['hist','Histórico']]:[['todos','Todos'],['alta','Alta'],['conferencia','Conferência'],['candidato','Baixa'],['sem_correspondencia','Sem correspondência'],['f:adequada','Foto adequada'],['f:baixa_resolucao','Baixa resolução'],['f:sem_foto','Sem foto'],['s:Open Food Facts','OFF'],['s:Open Beauty Facts','OBF'],['s:Open Products Facts','OPF'],['mud','Mudou no piloto 2'],['pendente','Pendentes'],['hist','Histórico']];
- h+='<div class="e16-ch">'+FL.map(([k,t])=>'<button data-e16f="'+k+'" class="'+(F==k?'on':'')+'" aria-pressed="'+(F==k)+'">'+t+'</button>').join('')+'</div>';
- if(F=='hist'){h+=D.l.length?D.l.map(l=>'<div class="e16-l">'+new Date(l.criado_em).toLocaleString('pt-BR')+' · #'+(l.produto_i??'—')+' · '+E(l.fonte||'')+' · '+(l.ok?'ok, '+(l.resultados??0)+' resultado(s)':'falha: '+E(l.erro||''))+' · HTTP '+(l.http_status??'—')+' · '+(l.duracao_ms??'—')+' ms</div>').join(''):'<p class="mu">Nenhuma pesquisa registrada.</p>'}
- else{const L=E1.filter(e=>{const i=e.produto_i,b=cc(i)[0];return F=='todos'||sx(e)==F||(F.startsWith('f:')&&(M=='e18'?pfo(i,1):b?fcl(b):'sem_foto')==F.slice(2))||(F.startsWith('s:')&&cc(i).some(c=>c.fonte==F.slice(2)))||(F=='cf'&&pfo(i,1)!='sem_foto')||(F=='sf'&&!pend(e)&&pfo(i,1)=='sem_foto')||(F=='ni'&&pend(e))||(F=='cx'&&conf(i))||(F=='mud'&&e.status_piloto1&&(e.status_piloto1!=e.status||(best1(i)||{}).ean!=(b||{}).ean))});
-  h+=L.length?L.slice(0,LIM).map(card).join('')+(L.length>LIM?'<button class="btn" data-e16="mais">Mostrar mais ('+(L.length-LIM)+' restantes)</button>':''):'<p class="mu">Nenhum produto neste filtro.</p>'}
- shE.innerHTML=h+'<button class="btn" data-e16="reload">Atualizar</button><button class="btn" data-a="x">Fechar</button></div>'}
-function open16(){if(!adm)return;sh='e16';sheet();D=null;A=null;draw();load()}
-shE.addEventListener('click',async ev=>{const b=ev.target.closest('[data-e16],[data-e16f],[data-e16a],[data-e16r],[data-e16m]');if(!b)return;
- if(b.dataset.e16=='open'){if(sh=='mm')open16();return}if(sh!='e16')return;
- if(b.dataset.e16=='reload'){D=null;draw();return load()}
- if(b.dataset.e16=='mais'){LIM+=40;return draw()}
- if(b.dataset.e16m){M=b.dataset.e16m;F='todos';A=null;LIM=40;return draw()}
- if(b.dataset.e16f){F=b.dataset.e16f;A=null;LIM=40;return draw()}
- if(b.dataset.e16a){const i=+b.dataset.e16a;A=A==i?null:i;return draw()}
- if(b.dataset.e16r){b.disabled=true;try{const r=await(await sbF('rpc/enriq_reprocessar',{method:'POST',body:JSON.stringify({p_i:+b.dataset.e16r})})).json();toast(r?'Na fila: a pesquisa roda em até 1 minuto':'Produto fora do piloto');load()}catch(x){b.disabled=false;toast(navigator.onLine?'Sem permissão ou erro ao pedir nova pesquisa':'Sem conexão')}}});
-new MutationObserver(()=>{if(sh=='mm'&&adm&&sbTok&&!shE.querySelector('[data-e16="open"]')){const x=shE.querySelector(':scope > [data-a="x"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="mm-row" data-e16="open">'+ico+'<span class="t">Enriquecimento do Catálogo<small>Piloto · códigos e fotos · só consulta</small></span></button>')}}).observe(shE,{childList:true});
-const _sh=sheet;sheet=function(){const r=_sh.apply(this,arguments);if(sh=='e16'&&!adm){sh=null;return _sh.apply(this,arguments)}return r};
-})();
-</script>
+
 </body></html>
