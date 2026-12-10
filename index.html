@@ -694,6 +694,7 @@ body.fab-off .fab,body.fab-off .v8-fab{transform:translateY(calc(100% + 40px));o
 #vv .v8-ia{padding-right:var(--fabg,0px)}#vv .v8-tb{padding-right:var(--fabt,0px)}#vv .v8-tb select{flex:0 0 auto;max-width:46%}#vv .v8-tb .v8-q{min-width:0;flex:1}#vv .v8-ia .mini{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}
 #vv .v8-fab.v8c span{display:none}#vv .v8-fab.v8c{padding:0;width:56px;justify-content:center}
 #vv .v8-fab.v8h{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
+.ofg{border:1px solid var(--bd);border-radius:14px;padding:10px;margin:4px 0 10px;background:var(--card2)}.ofg .mu{margin:8px 0 0}.ofgb{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:0}.ofgb b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#4285f4;font-size:14px}.ofg .ofs{margin:8px 0 0}.ofg .ofs input{font-size:16px}.ofg .ofb{margin-top:8px}
 </style></head><body>
 <div id="gate" data-m="load"><div class="sheet gt" role="dialog" aria-modal="true" aria-labelledby="gtt"><div class="gt-b"><svg class="logo" viewBox="0 0 76 68" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h9l6 29h29l5-21H15" stroke="#F2F3EB" stroke-width="3.2"/><path d="M21 28h28M23 35h24" stroke="#F2F3EB" stroke-width="2.4"/><circle cx="23" cy="53" r="3.6" stroke="#F2F3EB" stroke-width="3"/><circle cx="43" cy="53" r="3.6" stroke="#F2F3EB" stroke-width="3"/><path d="M23 27V10l13-3v20M36 13h8v14" stroke="#65A66C" stroke-width="2.6"/><path d="M27 14h4M27 19h4M27 23h4M39 18h2M39 22h2" stroke="#65A66C" stroke-width="2"/><path d="M52 14c10-1 17 6 17 14-10 0-17-5-17-14z" fill="#398A45" stroke="none"/><path d="M54 26c4-5 8-8 12-10" stroke="#151C19" stroke-width="1.4"/></svg><div><div class="gt-t" id="gtt">Market <b>Pages</b></div><p class="tag">Acesso restrito à equipe.</p></div></div><div class="gt-sp" role="status" aria-label="Carregando"></div><form class="gt-f" id="gform" novalidate><label for="gle">E-mail</label><input id="gle" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"><label for="glp">Senha</label><input id="glp" type="password" autocomplete="current-password"><p class="mu" id="gmsg" role="alert" hidden></p><button class="btn pri" id="glb" type="submit">Entrar</button></form></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a4d"/><stop offset="1" stop-color="#14281c"/></linearGradient><symbol id="lf" viewBox="0 0 120 200"><path d="M60 198C14 150 4 80 60 4c56 76 46 146 0 194z" fill="url(#lg)"/><path d="M60 198V18M60 150 32 120M60 150 88 120M60 110 28 78M60 110 92 78M60 70 40 44M60 70 80 44" stroke="rgba(242,243,235,.14)" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol></defs></svg>
@@ -1261,9 +1262,20 @@ function ofCard(r,k,tipo){const x=items.find(v=>v.i==sel)||{},low=r.w&&Math.max(
  return '<div class="ofc"><div class="ofi">'+(r.foto?'<img loading="lazy" src="'+E(ofTh(r.foto))+'" alt="">':'<span class="mu">sem foto</span>')+'</div><div class="oft"><b>'+E(r.nome||'(sem nome)')+'</b><small>'+E([r.marca,r.qtd].filter(Boolean).join(' · '))+'</small>'+
  (r.code?'<small>Código '+E(r.code)+(mesmo?' · já é o deste produto':'')+'</small>':'')+(r.foto&&r.w?'<small class="'+(low?'ofl':'')+'">Foto '+r.w+'×'+(r.h||'?')+(low?' · resolução baixa':'')+'</small>':'')+
  '<div class="ofb">'+(r.foto&&r.code&&!mesmo?'<button class="mini pri" data-of="fc" data-t="'+tipo+'" data-k="'+k+'">Foto e código</button>':'')+(r.code&&!mesmo?'<button class="mini" data-of="c" data-t="'+tipo+'" data-k="'+k+'">Só o código</button>':'')+(r.foto?'<button class="mini" data-of="f" data-t="'+tipo+'" data-k="'+k+'">Só a foto</button>':'')+(r.foto?'<a class="mini" href="'+E(r.foto)+'" target="_blank" rel="noopener">Ver original</a>':'')+'</div></div></div>'}
+function ofGoogle(){const x=items.find(v=>v.i==sel);const q=(($('ofq')||{}).value||OF.q||(x&&x.n)||'').trim();window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q),'_blank','noopener');OF.gg=1;ofDraw()}
+function ofJpeg(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{ok(c.toDataURL('image/jpeg',.9))}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Não consegui abrir essa imagem'))};im.src=u})}
+async function ofBlob(b,fonte){try{ofFoto({dados:await ofJpeg(b),fonte},'Foto aplicada')}catch(e){toast(e.message)}}
+async function ofColar(){try{if(navigator.clipboard&&navigator.clipboard.read){const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find(v=>/^image\//.test(v));if(t)return ofBlob(await it.getType(t),'colada')}}
+ const tx=navigator.clipboard&&navigator.clipboard.readText?(await navigator.clipboard.readText()).trim():'';if(/^https:\/\//.test(tx)){const l=$('ofl');if(l)l.value=tx;return ofLink()}
+ toast('Nada para colar. No Google, toque e segure a foto e escolha "Copiar imagem".')}
+ catch(e){toast('Toque e segure no campo do link e escolha "Colar".');const l=$('ofl');if(l)l.focus()}}
+function ofLink(){const v=(($('ofl')||{}).value||'').trim();if(!/^https:\/\/\S+$/.test(v)){toast('Cole um link que comece com https://');return}ofFoto({url:v},'Foto aplicada')}
+function ofGal(){let f=$('ofg');if(!f){f=document.createElement('input');f.type='file';f.accept='image/*';f.id='ofg';f.hidden=true;document.body.appendChild(f);f.onchange=e=>{const a=e.target.files[0];e.target.value='';if(a)ofBlob(a,'arquivo')}}f.click()}
+document.addEventListener('paste',e=>{if(sh!='of'||!adm||OF.busy)return;const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();ofBlob(fs[0],'colada')}});
 function ofDraw(){const shE=$('sh');if(sh!='of'||!shE)return;const x=items.find(v=>v.i==sel);if(!x){sh=null;return sheet()}
  let h='<div class="grab"></div><h2>Buscar foto e código</h2><p class="mu">'+E(x.n)+(x.b?' · código atual '+E(x.b):'')+'</p><form class="ofs" onsubmit="event.preventDefault();ofBuscar(false)"><input id="ofq" type="search" enterkeyhint="search" value="'+E(OF.q)+'" placeholder="Nome ou código de barras" autocomplete="off"><button class="mini pri" type="submit">Buscar</button></form>';
  if(OF.busy)h+='<p class="ofm">'+E(OF.busy)+'</p>';
+ h+='<div class="ofg"><button class="btn ofgb" data-of="g"><b>G</b> Pesquisar no Google Imagens</button>'+(OF.gg?'<p class="mu">No Google, toque e segure a foto e escolha <b>Copiar imagem</b> (ou <b>Copiar endereço da imagem</b>). Depois volte aqui:</p>':'')+'<div class="ofb"><button class="mini pri" data-of="cl">Colar foto</button><button class="mini" data-of="ga">Galeria / arquivo</button></div><div class="ofs"><input id="ofl" type="url" inputmode="url" placeholder="ou cole o link da foto (https://...)" autocomplete="off"><button class="mini" data-of="lk">Usar link</button></div></div>';
  if(OF.sug.length)h+='<h3 class="ofh">Sugestão das pesquisas</h3>'+OF.sug.map((r,k)=>ofCard(r,k,'s')).join('');
  if(OF.st=='load')h+='<p class="ofm">Buscando no Open Food Facts...</p>';
  else if(OF.st=='erro')h+='<p class="ofm ofl">'+E(OF.msg)+'</p><button class="btn" data-of="b">Tentar de novo</button>';
@@ -1275,15 +1287,18 @@ async function ofAplicar(a,r,forcar){const x=items.find(v=>v.i==sel);if(!x||OF.b
  if(a!='f'){const bm=eanMsg(String(r.code||''),x.i);if(bm){toast(bm);return}}
  if(a=='c'){x.b=r.code;save();draw();toast('Código '+r.code+' salvo. A foto atual foi mantida.');ofDraw();return}
  if(a=='fc'){x.b=r.code;save();draw()}
+ return ofFoto({url:r.foto,origem:{code:r.code,nome:r.nome,link:r.link,autor:r.autor}},a=='fc'?'Foto e código aplicados':'Foto aplicada',forcar)}
+/* Etapa 22: envia a foto (link do OFF, link de outro site ou arquivo/colada já em JPEG) para o servidor tratar e aplicar */
+async function ofFoto(p,ok,forcar){const x=items.find(v=>v.i==sel);if(!x||OF.busy)return;
  OF.busy='Aplicando a foto (até 20 s)...';ofDraw();
- try{const j=await ofCall({acao:'foto',i:x.i,url:r.foto,forcar:!!forcar,origem:{code:r.code,nome:r.nome,link:r.link,autor:r.autor}});
-  if(j.baixa){OF.busy='';cfg={p:'of',t:'Foto com resolução baixa',m:E(j.erro),fn:()=>{sh='of';sheet();ofAplicar('f',r,true)}};sh='q';return sheet()}
+ try{const j=await ofCall(Object.assign({acao:'foto',i:x.i,forcar:!!forcar},p));
+  if(j.baixa){OF.busy='';cfg={p:'of',t:'Foto com resolução baixa',m:E(j.erro),fn:()=>{sh='of';sheet();ofFoto(p,ok,true)}};sh='q';return sheet()}
   if(!j.ok)throw new Error(j.erro||'Falha ao aplicar');
   imgs[x.i]=j.url;sbSeen[x.i]=j.url;try{localStorage.setItem(KI,JSON.stringify(imgs))}catch(e){}
-  await ofEspera();await conciliar(null,true);OF.busy='';toast(a=='fc'?'Foto e código aplicados':'Foto aplicada');sh='i';sheet()}
+  await ofEspera();await conciliar(null,true);OF.busy='';toast(ok);sh='i';sheet()}
  catch(e){OF.busy='';toast(e.message);ofDraw()}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-of]');if(!b||!adm)return;const a=b.dataset.of;
- if(a=='abrir')return ofOpen();if(a=='b')return ofBuscar(false);if(a=='v'){sh='i';return sheet()}
+ if(a=='abrir')return ofOpen();if(a=='g')return ofGoogle();if(a=='cl')return ofColar();if(a=='ga')return ofGal();if(a=='lk')return ofLink();if(a=='b')return ofBuscar(false);if(a=='v'){sh='i';return sheet()}
  const L=b.dataset.t=='s'?OF.sug:OF.res,r=L[+b.dataset.k];if(r)ofAplicar(a,r)});
 /* Etapa 12: helpers (dono do item por id permanente; numeração que não volta; trava do catálogo; mensagens) */
 var ISEQ=+(function(){try{return localStorage.getItem('mp-iseq')}catch(e){return null}})();if(!isFinite(ISEQ))ISEQ=-1;var catOkSmall=false;
