@@ -800,6 +800,9 @@ function saveNav(){updSb();try{sessionStorage.setItem('catalogo-nav-v1',JSON.str
 var FATTR={};
 function eanDig(c){const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((v,j)=>{s+=v*(j%2==0?3:1)});return(10-s%10)%10==k}
 function eanMsg(c,self){if(![8,12,13,14].includes(c.length))return'Código de barras deve ter 8, 12, 13 ou 14 dígitos';if(!eanDig(c))return'Código de barras inválido (dígito verificador)';const o=items.find(z=>z.i!=self&&z.b&&String(z.b)==c);return o?'Código já usado em: '+o.n:''}
+/* Etapa 26: código já usado em outro produto -> oferece mover (com confirmação) em vez de só bloquear */
+function eanDono(c,self){return items.find(z=>z.i!=self&&z.b&&String(z.b)==String(c))}
+function eanMover(c,x,depois){const o=eanDono(c,x.i);if(!o)return depois&&depois();ask({t:'Código já cadastrado',m:'O código <b>'+E(c)+'</b> está em <b>'+E(o.n)+'</b>.<br><br>Mover para <b>'+E(x.n)+'</b>? O outro produto fica sem código.',fn:()=>{delete o.b;x.b=String(c);save();draw();toast('Código movido');depois&&depois()}})}
 function fcred(i){const a=FATTR[i],u=imgs[i];if(!a||!u||String(u).split('?')[0]!=a.u)return'';return'<p class="mu" style="font-size:11px;text-align:center;margin:4px 0 8px">Foto: '+E(String(a.a||a.f||'').split(' — ')[0])+' · '+E(a.l||'')+(a.o?' · <a href="'+E(a.o)+'" target="_blank" rel="noopener noreferrer" style="color:var(--ac2)">origem</a>':'')+'</p>'}
 function draw(){saveNav();
 const act=items.filter(x=>x.s=='a').length;
@@ -916,7 +919,7 @@ $('fab').onclick=()=>{if(!adm)return;sh='a';sheet()};$('mn').onclick=()=>{if(!ad
 
 $('ov').onclick=e=>{if(e.target.id=='ov')close();const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,x=items.find(v=>v.i==sel);
 if(a=='lg')return doLogin();if(a=='lo'){gShow('','load');return doLogout()}if(a=='x')return close();if(a=='qy'){const f=cfg.fn;cfg=null;return f()}if(a=='qn'){sh=cfg&&cfg.p||null;cfg=null;if(!sh)sel=null;return sheet()}if(!adm)return;if(a=='ph')return $('fi').click();if(a=='pf'){pfCat=$('ncat').value;return $('pf').click()}if(a=='bc'||a=='bs'||a=='bo'||a=='bk'||a=='bx'||a=='bp'||a=='bt'||a=='be'||a=='bkf')return bcAct(a,el);
-if(a=='ok'&&x){const bv=($('eb')||{value:x.b||''}).value.replace(/\D/g,''),bm=bv&&eanMsg(bv,x.i);if(bm){toast(bm);return}if(bv)x.b=bv;else delete x.b;const v=$('en').value.trim();x.c=$('ec').value;x.t=canon($('et').value);if(v){x.n=v;x.n=fmt(x)||v}save();toast('Salvo');return close()}
+if(a=='ok'&&x){const bv=($('eb')||{value:x.b||''}).value.replace(/\D/g,''),bm=bv&&eanMsg(bv,x.i);if(bm&&eanDono(bv,x.i)){const v0=$('en').value.trim(),c0=$('ec').value,t0=$('et').value;return eanMover(bv,x,()=>{x.c=c0;x.t=canon(t0);if(v0){x.n=v0;x.n=fmt(x)||v0}save();toast('Salvo');close()})}if(bm){toast(bm);return}if(bv)x.b=bv;else delete x.b;const v=$('en').value.trim();x.c=$('ec').value;x.t=canon($('et').value);if(v){x.n=v;x.n=fmt(x)||v}save();toast('Salvo');return close()}
 if(a=='rp'&&x){return ask({t:'Remover foto?',m:'Remover a foto de <b>'+E(x.n)+'</b>?',ok:'Remover',d:1,fn:()=>{delete imgs[x.i];saveI();draw();sh='i';sel=x.i;sheet()}})}
 if(a=='tg'&&x){x.s=x.s=='a'?'d':'a';save();return close()}
 if(a=='de'&&x){return ask({t:'Apagar produto?',m:'Deseja mesmo apagar <b>'+E(x.n)+'</b> da lista?',ok:'Apagar',d:1,fn:()=>{items=items.filter(v=>v!==x);delete imgs[x.i];save();saveI();close()}})}
@@ -1056,7 +1059,7 @@ bcT=setInterval(async()=>{if(busy||!bcS)return;busy=1;try{const r=await det.dete
 catch(e){bc.cam=false;v&&v.remove();m.textContent=(e.name=='NotAllowedError'?'Câmera bloqueada: permita o acesso à câmera nas configurações do site (cadeado na barra de endereço) ou abra o arquivo direto no navegador, fora de visualizadores. ':'Sem acesso à câmera ('+e.name+'). ')+'Você pode tirar uma foto do código, digitar o número ou usar a foto da embalagem.'}}
 var bcEd=null,bcFind=false;
 function edCode(code){const x=items.find(v=>v.i==bcEd);stopCam();sel=bcEd;bcEd=null;if(!x)return close();
- if(String(x.b||'')!=code){const m=eanMsg(code,x.i);if(m){toast(m);sh='i';return sheet()}x.b=code;save();draw()}
+ if(String(x.b||'')!=code){const m=eanMsg(code,x.i);if(m){if(eanDono(code,x.i)){sh='i';sheet();return eanMover(code,x,()=>ofOpen(code))}toast(m);sh='i';return sheet()}x.b=code;save();draw()}
  toast('✓ '+code);ofOpen(code)}
 async function lookup(code){code=String(code||'').replace(/\D/g,'');if(code.length<8){toast('Código inválido');return}if(bcEd!=null)return edCode(code);if(bcFind){bcFind=false;const fx=items.find(x=>x.b==code);if(fx){stopCam();sel=fx.i;sh='i';try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}return sheet()}toast('Código '+code+' não cadastrado');}
 const ex=items.find(x=>x.b==code);if(ex){toast('Já cadastrado: '+ex.n);stopCam();sel=ex.i;sh='i';sheet();return}
@@ -1331,7 +1334,7 @@ function ofDraw(){const shE=$('sh');if(sh!='of'||!shE)return;const x=items.find(
  shE.innerHTML=h}
 async function ofEspera(){for(let k=0;k<60&&sbBusy;k++)await new Promise(r=>setTimeout(r,250))}
 async function ofAplicar(a,r,forcar){const x=items.find(v=>v.i==sel);if(!x||OF.busy)return;
- if(a!='f'){const bm=eanMsg(String(r.code||''),x.i);if(bm){toast(bm);return}}
+ if(a!='f'){const cd=String(r.code||''),bm=eanMsg(cd,x.i);if(bm){if(eanDono(cd,x.i))return eanMover(cd,x,()=>{sh='of';sheet();if(a!='c')ofAplicar(a,r)});toast(bm);return}}
  if(a=='c'){x.b=r.code;save();draw();toast('Código '+r.code+' salvo. A foto atual foi mantida.');ofDraw();return}
  if(a=='fc'){x.b=r.code;save();draw()}
  return ofFoto({url:r.foto,origem:{code:r.code,nome:r.nome,link:r.link,autor:r.autor}},a=='fc'?'Foto e código aplicados':'Foto aplicada',forcar)}
@@ -2171,6 +2174,13 @@ new MutationObserver(go).observe(vv,{attributes:true,attributeFilter:['hidden','
   const pu=pvE.querySelector('.p5-head [data-p="push"]');if(pu&&!pu.disabled){const on=pu.dataset.on=='1';set(pu,(on?'🔔':'🔕')+' Alertas',on?'Notificações ativadas':'Ativar notificações')}
   pvE.querySelectorAll('p.mu').forEach(p=>{if(p.dataset.i24||!/editar ou apagar o pedido/.test(p.textContent))return;p.dataset.i24='1';p.hidden=true;const b=document.createElement('button');b.className='p5-i';b.type='button';b.textContent='ⓘ';b.setAttribute('aria-label','Como funcionam os pedidos');b.onclick=()=>{p.hidden=!p.hidden};p.before(b)})}
  if(pvE)new MutationObserver(curto).observe(pvE,{childList:true,subtree:true});
+ /* Etapa 26: atalhos do ícone do app (Android) — ?a=bipar | lote | pedido abre direto na tela certa depois do login */
+ (()=>{let A0='';try{A0=new URLSearchParams(location.search).get('a')||''}catch(_){}if(!/^(bipar|lote|pedido)$/.test(A0))return;try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}
+  let n=0;const nav=k=>{const b=document.querySelector('#bn [data-n="'+k+'"]');b&&b.click()};
+  const t=setInterval(()=>{if(++n>120){clearInterval(t);return}if(!(typeof role!='undefined'&&role&&typeof sbTok!='undefined'&&sbTok))return;clearInterval(t);
+   if(A0=='bipar'){nav('c');if(adm){bcEd=null;bcFind=true;startScan()}else setTimeout(()=>{const q=document.getElementById('q');q&&q.focus()},300)}
+   else if(A0=='lote'){nav('v');let k=0;const w=setInterval(()=>{const b=document.querySelector('#vv [data-v8="new"]');if(b){clearInterval(w);b.click()}else if(++k>30)clearInterval(w)},200)}
+   else{nav('p');let k=0;const w=setInterval(()=>{const b=document.querySelector('#pv [data-p="new"]');if(b){clearInterval(w);b.click()}else if(++k>30)clearInterval(w)},200)}},250)})();
  /* Etapa 25: tema Verde (padrão) / Escuro neutro */
  document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const t=b.dataset.tm,root=document.documentElement;if(t=='escuro')root.dataset.tema='escuro';else delete root.dataset.tema;try{localStorage.setItem('mp-tema',t)}catch(_){}const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t=='escuro'?'#0B0D0C':'#08130D';document.querySelectorAll('.tm24 [data-tm]').forEach(x=>{const on=x.dataset.tm==t;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})});
  /* "Próximo" na ficha do produto quando o filtro Sem foto / Sem código está ligado */

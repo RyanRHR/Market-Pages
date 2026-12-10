@@ -10,10 +10,70 @@
   "lang": "pt-BR",
   "background_color": "#151C19",
   "theme_color": "#08130D",
-  "categories": ["business", "productivity", "shopping"],
+  "categories": [
+    "business",
+    "productivity",
+    "shopping"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Bipar produto",
+      "short_name": "Bipar",
+      "description": "Ler o código de barras e abrir o produto",
+      "url": "./index.html?a=bipar",
+      "icons": [
+        {
+          "src": "atalho-bipar.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Novo lote (vencimento)",
+      "short_name": "Novo lote",
+      "description": "Cadastrar um lote com validade",
+      "url": "./index.html?a=lote",
+      "icons": [
+        {
+          "src": "atalho-lote.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Novo pedido",
+      "short_name": "Pedido",
+      "description": "Fazer um pedido de abastecimento",
+      "url": "./index.html?a=pedido",
+      "icons": [
+        {
+          "src": "atalho-pedido.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
