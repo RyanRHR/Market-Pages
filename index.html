@@ -707,7 +707,7 @@ body.fab-off .fab,body.fab-off .v8-fab{transform:translateY(calc(100% + 40px));o
 .e28-pl{color:var(--neon)}.e28-mi{color:#F0645A}.e28-pr{display:flex;gap:12px;align-items:center;margin-bottom:6px}.e28-pr .e28-th{width:60px;height:60px}.e28-pr b{font-size:16px}
 .e28-st{display:flex;gap:8px;align-items:center}.e28-st input{flex:1;text-align:center;font-size:26px;font-weight:800;margin:0}.e28-st .mini{width:52px;height:52px;font-size:24px}
 .e28-seg{display:flex;gap:6px}.e28-seg button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font-weight:700}.e28-seg button.on{background:var(--grad-ac);color:var(--on-ac);border-color:transparent}
-.e28-cv,.e28-note{margin-top:8px;font-size:13.5px;background:rgba(60,255,138,.08);border:1px solid rgba(60,255,138,.25);border-radius:12px;padding:9px 12px}.e28-cv b,.e28-note b{color:var(--neon)}
+.e28-cv,.e28-note{margin-top:8px;font-size:13.5px;background:rgba(60,255,138,.08);border:1px solid rgba(60,255,138,.25);border-radius:12px;padding:9px 12px}.e28-x{border:1px solid var(--ln,#ddd);border-radius:12px;padding:8px;margin:6px 0}.e28-x.off{opacity:.55}.e28-xc{display:flex;gap:6px;align-items:flex-start;font-size:12px;margin:0}.e28-xc input{width:auto;margin-top:2px}.e28-xp{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit}.e28-xr{color:#c0392b}.e28-xq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.e28-xq input,.e28-xq select{width:auto;margin:0;min-width:0}.e28-xq input[data-x=n],.e28-xq input[data-x=k]{width:56px}.e28-xq input[type=date]{flex:1;min-width:130px}.e28-cv b,.e28-note b{color:var(--neon)}
 .e28-lj{display:grid;grid-template-columns:1fr 1fr;gap:7px}.e28-lj div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;font-size:12.5px}.e28-lj b{display:block;font-size:16px}.e28-lj .e28-big{grid-column:1/-1;border-left:4px solid var(--neon)}.e28-lj .e28-big b{font-size:22px}
 .e28-mv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--bd)}.e28-mv span{display:block;color:var(--mu);font-size:11.5px}.e28-mv b{flex:none}
 .e28-card{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font:inherit;text-align:left}.e28-card span{flex:1}.e28-card small{color:var(--neon);font-weight:700}
@@ -1227,7 +1227,7 @@ if(a=='cg')return cgOpen();if(a=='pick')return pick(+b.dataset.i);if(a=='nos'){s
 if(!pd||pd.status=='d')return;const bak=JSON.stringify(pd),it=pd.itens[k],pv0=pd.status;if(a=='go'&&pd.status=='r'&&b.dataset.n=='e')return pd.itens.length?enviar(pd):toast('Pedido vazio');if((a=='m'||a=='a'||a=='x'||a=='qty'||a=='un')&&role!='admin'&&pd.status!='r'&&(!it||!meu(it)))return;
 if(a=='qty'){if(!it)return;return ask({t:'Quantidade',m:E(it.n),x:'<input id="qv" type="number" inputmode="numeric" min="1" value="'+it.q+'">',ok:'OK',fn:()=>{const v=parseInt($('qv').value);close();if(!v||v<1)return toast('Quantidade inválida');chq(it,v-it.q);savP(pd,bak)}})}if(a=='un'){if(!it)return;const L=UN27.map(u=>u[0]),nx=L[(L.indexOf(it.un||'')+1)%L.length];if(nx){it.un=nx;const pr=items.find(z=>z.n==it.n);if(pr&&pr.pun==nx&&pr.puq)it.uq=pr.puq;else delete it.uq}else{delete it.un;delete it.uq}}else if(a=='m'||a=='a')chq(it,a=='a'?1:-1);else if(a=='x'){pd.itens.splice(k,1);sf=null}
 else if(a=='rm'){if(it.r)it.r.q=Math.max(1,it.r.q-1)}else if(a=='ra'){if(it.r)it.r.q++}else if(a=='uf'){if(it){it.s='';delete it.r}}else if(a=='ok'){if(it.s=='ok')it.s='';else{it.s='ok';delete it.r}}else if(a=='f'){if(it.s!='f'){it.s='f';delete it.r}sf=k;pq=''}
-else if(a=='go'){const n=b.dataset.n;if(n=='s'&&pd.itens.some(x=>!x.s))return toast('Marque OK ou Falta em todos os itens');if(n=='e'&&!pd.itens.length)return toast('Pedido vazio');if(n=='s')pd.separado_por=nm;if(n=='d')pd.retirado_por=nm;if(n=='e'&&pd.status=='s'){pd.separado_por=null;pd.retirado_por=null}pd.status=n;sf=null}
+else if(a=='go'){const n=b.dataset.n;if(n=='s'&&pd.itens.some(x=>!x.s))return toast('Marque OK ou Falta em todos os itens');if(n=='s'&&role=='admin'&&window.E28&&!E28.ok){const p0=pd;E28.chk(p0).then(L=>{const go=()=>{E28.ok=1;const g=document.querySelector('[data-p="go"][data-n="s"]');if(g)g.click();E28.ok=0};if(!L.length)return go();const s0=sh;ask({t:'Depósito sem saldo suficiente',m:'Registrado no depósito é menos do que vai sair:<br><br>'+L.map(E).join('<br>')+'<br><br>Se a mercadoria existe, faltou lançar a entrada. Concluir mesmo assim deixa o depósito negativo até você corrigir.',ok:'Concluir mesmo assim',fn:()=>{sh=s0;sheet();setTimeout(go,50)}})});return}if(n=='e'&&!pd.itens.length)return toast('Pedido vazio');if(n=='s')pd.separado_por=nm;if(n=='d')pd.retirado_por=nm;if(n=='e'&&pd.status=='s'){pd.separado_por=null;pd.retirado_por=null}pd.status=n;sf=null}
 const id=pd.id,st=pd.status,g=a=='go'&&(st!='e'||pv0=='r'),al=a=='go'&&st=='s'?pd.itens.filter(x=>dfT(x)||x.s=='f').length:0;savP(pd,bak).then(ok=>{if(ok&&a=='go'){pd=null;sf=null;drawP()}if(ok&&g)notif(id,st,al)})};
 $('pv').addEventListener('change',e=>{if(e.target.id=='hs'){hl=e.target.value;loadHist(true)}});
 $('pv').oninput=e=>{if(e.target.id!='ps')return;pq=e.target.value;$('pr').innerHTML=resP()};
@@ -2269,7 +2269,7 @@ function openEnt(){if(!ENT)newEnt();sh='e28e';sheet()}
 function openQ(i){const p=P(i);if(!p)return toast('Produto não encontrado');EQ={i,n:'1',u:p.pun||'UN',k:p.pun&&p.puq?String(p.puq):'',val:'',custo:''};sh='e28q';sheet()}
 function openP(i){MV={i,rows:null};sh='e28p';sheet();loadMv(i)}
 async function loadMv(i){try{const r=await(await sbF('estoque_mov?select=*&produto_i=eq.'+i+'&order=criado_em.desc&limit=30')).json();if(MV&&MV.i==i){MV.rows=r;if(sh=='e28p')sheet()}}catch(e){if(MV&&MV.i==i){MV.err=e.message;if(sh=='e28p')sheet()}}}
-window.E28={scan(code){code=String(code||'').replace(/\D/g,'');const x=items.find(v=>v.b&&String(v.b)==code);
+window.E28={chk:chk28,scan(code){code=String(code||'').replace(/\D/g,'');const x=items.find(v=>v.b&&String(v.b)==code);
   if(bcEst=='f'){bcEst=null;if(!x){toast('Código '+code+' não cadastrado');sh=null;sheet();return}stopCam();return openP(x.i)}
   bcEst=null;stopCam();if(!x){toast('Código '+code+' não está no catálogo. Busque pelo nome.');sh='e28e';return sheet()}openQ(x.i)},
  show:showE};
@@ -2281,6 +2281,7 @@ function drawEnt(){const h=$('sh'),t=ENT.itens.reduce((a,x)=>a+x.q,0),r=N(ENT.bu
  '<div class="e28-sec">ITENS LANÇADOS · '+ENT.itens.length+'</div>'+
  (ENT.itens.map((x,k)=>'<div class="e28-r">'+thumb(x.i)+'<span class="n"><b>'+E(nmP(x.i))+'</b><span>'+x.n+' '+x.u+(x.u!='UN'?' × '+x.k:'')+(x.val?' · val. '+fdd(x.val):'')+(x.custo!=null&&x.custo!==''?' · R$ '+Number(x.custo).toFixed(2).replace('.',',')+'/un':'')+'</span></span><span class="q"><b class="e28-pl">+'+x.q+'</b><span>un</span></span><button class="mini tr" data-e28="rm" data-k="'+k+'" aria-label="Remover">'+ic('trash',16)+'</button></div>').join('')||'<div class="mu" style="margin:4px 2px 10px">Nenhum item ainda. Bipe o código ou busque pelo nome.</div>')+
  '<button class="btn pri" data-e28="scan">'+ic('barcode',20)+' Bipar item</button>'+
+ '<button class="btn" data-e28="nf">'+ic('file',20)+' Importar nota fiscal (XML ou foto)</button>'+
  '<input id="e28b" placeholder="...ou buscar pelo nome" value="'+E(ENT.busca||'')+'" autocomplete="off">'+
  (res.length?'<div class="sg e28-sg">'+res.map(x=>'<div class="so" data-e28="pick" data-i="'+x.i+'"><span>'+E(x.n)+'</span><small>'+E(x.c)+'</small></div>').join('')+'</div>':'')+
  (ENT.itens.length?'<div class="e28-note">Ao concluir: soma no estoque do depósito e cria os <b>lotes com validade</b> na aba Validade (local: Depósito).</div><button class="btn ok" data-e28="fim"'+(busy?' disabled':'')+'>'+(busy?'Enviando...':'Concluir entrada ('+t+' un)')+'</button>':'')+
@@ -2299,7 +2300,7 @@ function drawP(){const h=$('sh'),i=MV.i,p=P(i)||{n:nmP(i)},s=sal(i),et=embTx(i,s
  '<div class="e28-sec">MOVIMENTOS</div>'+(MV.rows?(MV.rows.map(m=>'<div class="e28-mv"><div>'+E({entrada:'Entrada',ajuste:'Ajuste',transf:'Transferência',venda:'Venda',contagem:'Contagem'}[m.tipo]||m.tipo)+(m.local!='dep'?' · '+E(lojaN(m.local)):'')+(m.motivo&&m.tipo!='transf'?' · '+E(m.motivo):m.tipo=='transf'&&m.local=='dep'?' · '+E(String(m.motivo||'').replace('Separação ','')):'')+(m.fornecedor?' · '+E(m.fornecedor):'')+(m.nota?' NF '+E(m.nota):'')+'<span>'+new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(m.criado_nome?' · '+E(m.criado_nome):'')+(m.emb&&m.emb!='UN'?' · '+m.emb_n+' '+m.emb:'')+(m.validade?' · val. '+fdd(m.validade):'')+'</span></div><b class="'+(m.qtd>0?'e28-pl':'e28-mi')+'">'+(m.qtd>0?'+':'')+m.qtd+'</b></div>').join('')||'<div class="mu">Nenhum movimento ainda.</div>'):(MV.err?'<div class="mu">Erro ao carregar: '+E(MV.err)+'</div>':'<div class="mu">Carregando...</div>'))+
  (MV.aj?'<div class="e28-aj"><label>Novo saldo no depósito (un)</label><input id="e28as" inputmode="numeric" maxlength="6" value="'+s+'" autocomplete="off"><label>Motivo</label><select id="e28am">'+MOT.map(x=>'<option>'+x+'</option>').join('')+'</select><button class="btn ok" data-e28="ajok"'+(busy?' disabled':'')+'>Salvar ajuste</button></div>':'')+
  '<div class="e28-two"><button class="btn" data-e28="aj">Ajustar saldo</button><button class="btn" data-e28="pe">'+ic('plus',18)+' Entrada</button></div><button class="btn" data-e28="x">Fechar</button>'}
-const _sh=sheet;sheet=function(){if(sh!='b')bcEst=null;const r=_sh.apply(this,arguments);if(sh=='e28e'&&ENT)drawEnt();else if(sh=='e28q'&&EQ)drawQ();else if(sh=='e28p'&&MV)drawP();else if(sh=='i'&&adm())addCard();return r};
+const _sh=sheet;sheet=function(){if(sh!='b')bcEst=null;const r=_sh.apply(this,arguments);if(sh=='e28e'&&ENT)drawEnt();else if(sh=='e28q'&&EQ)drawQ();else if(sh=='e28p'&&MV)drawP();else if(sh=='e28x'&&NX)drawX();else if(sh=='i'&&adm())addCard();return r};
 function addCard(){const x=items.find(v=>v.i==sel),h=$('sh');if(!x||!h||h.querySelector('.e28-card'))return;const tl=(LOJ||[]).reduce((a,l)=>a+Math.max(0,sal(x.i,l.id)),0),s=(tem(x.i)?sal(x.i)+' un':'sem estoque')+(tl?' · lojas: '+tl+' un':''),d=document.createElement('button');d.className='e28-card';d.dataset.e28='p';d.dataset.i=x.i;d.innerHTML=ic('package',20)+'<span>Estoque no depósito: <b>'+E(s)+'</b></span><small>ver</small>';const ok=h.querySelector('[data-a="ok"]');ok?ok.before(d):h.appendChild(d)}
 function syncQ(){const n=$('e28qn'),k=$('e28k'),v=$('e28v'),c=$('e28c');if(n)EQ.n=n.value.replace(/\D/g,'');if(k)EQ.k=k.value.replace(/\D/g,'');if(v)EQ.val=v.value;if(c)EQ.custo=c.value.replace(/[^\d,.]/g,'')}
 function upQ(){const u=qtdU(EQ),cv=$('e28cv');if(cv)cv.innerHTML=u?(EQ.u=='UN'?'':EQ.n+' '+EQ.u+' × '+EQ.k+' un = ')+'<b>'+u+' unidades</b>':'Informe a quantidade'+(EQ.u!='UN'?' e as unidades por '+EQ.u:'');$('sh').querySelectorAll('[data-e28="add"],[data-e28="addn"]').forEach((b,j)=>{b.disabled=!u;if(!j)b.textContent='Lançar +'+u+' un'})}
@@ -2334,16 +2335,83 @@ async function ajustar(){if(busy||!MV)return;const s=parseInt(($('e28as')||{}).v
  busy=true;drawP();try{await sbF('estoque_mov',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{id:uid28(),produto_i:i,local:'dep',qtd:d,tipo:'ajuste',motivo:m,criado_por:uid,criado_nome:nm||null}])});(SAL.L.dep=SAL.L.dep||{})[i]=s;sv(KSAL,SAL);MV.aj=false;busy=false;toast('Saldo ajustado ('+(d>0?'+':'')+d+')');loadMv(i);drawP();render()}
  catch(e){busy=false;drawP();toast('Erro ao ajustar ('+e.message+')')}}
 const P2=n=>items.find(x=>x.n==n);
+async function un28(p){const it=[],miss=[],EK={};{const pend=(p.itens||[]).filter(x=>x.s=='ok'&&x.un&&x.un!='UN'&&!parseInt(x.uq)).map(x=>P2(x.n)).filter(pr=>pr&&!pr.puq);if(pend.length)try{const r=await(await sbF('estoque_mov?select=produto_i,emb,emb_qtd&tipo=eq.entrada&emb_qtd=not.is.null&produto_i=in.('+[...new Set(pend.map(x=>x.i))].join(',')+')&order=criado_em.desc')).json();r.forEach(m=>{const k=m.produto_i+'|'+m.emb;if(!(k in EK))EK[k]=m.emb_qtd})}catch(e){}}
+ (p.itens||[]).forEach(x=>{if(x.s=='ok'){const pr=P2(x.n);if(!pr)return miss.push(x.n);const k=x.un&&x.un!='UN'?(parseInt(x.uq)||(pr.pun==x.un&&pr.puq)||EK[pr.i+'|'+x.un]||1):1;it.push({i:pr.i,q:(+x.q||0)*k})}
+  else if(x.s=='f'&&x.r){const pr=P2(x.r.n);if(!pr)return miss.push(x.r.n);it.push({i:pr.i,q:+x.r.q||0})}});
+ 
+ return{it,miss}}
+ async function chk28(p){const {it}=await un28(p);try{await loadSal()}catch(e){}const t={};it.forEach(x=>t[x.i]=(t[x.i]||0)+x.q);return Object.keys(t).filter(i=>t[i]>sal(+i,'dep')).map(i=>{const pr=items.find(x=>x.i==+i);return (pr?pr.n:'#'+i)+': pedido '+t[i]+' un, depósito '+sal(+i,'dep')+' un'})}
 async function tr28(p,st0){if(!adm()||!p||!p.id)return;const st=p.status;if(!(st=='s'||st=='d'||(st0=='s'||st0=='d')))return;
  const lj=(LOJ||[]).find(l=>l.n==p.loja);if(!lj){toast('Estoque: loja "'+p.loja+'" não encontrada; transferência não registrada');return}
- const it=[],miss=[],EK={};if(st=='s'||st=='d'){const pend=(p.itens||[]).filter(x=>x.s=='ok'&&x.un&&x.un!='UN'&&!parseInt(x.uq)).map(x=>P2(x.n)).filter(pr=>pr&&!pr.puq);if(pend.length)try{const r=await(await sbF('estoque_mov?select=produto_i,emb,emb_qtd&tipo=eq.entrada&emb_qtd=not.is.null&produto_i=in.('+[...new Set(pend.map(x=>x.i))].join(',')+')&order=criado_em.desc')).json();r.forEach(m=>{const k=m.produto_i+'|'+m.emb;if(!(k in EK))EK[k]=m.emb_qtd})}catch(e){}}
- if(st=='s'||st=='d')(p.itens||[]).forEach(x=>{if(x.s=='ok'){const pr=P2(x.n);if(!pr)return miss.push(x.n);const k=x.un&&x.un!='UN'?(parseInt(x.uq)||(pr.pun==x.un&&pr.puq)||EK[pr.i+'|'+x.un]||1):1;it.push({i:pr.i,q:(+x.q||0)*k})}
-  else if(x.s=='f'&&x.r){const pr=P2(x.r.n);if(!pr)return miss.push(x.r.n);it.push({i:pr.i,q:+x.r.q||0})}});
+ const {it,miss}=(st=='s'||st=='d')?await un28(p):{it:[],miss:[]};
  try{const r=await(await sbF('rpc/estoque_transf_sync',{method:'POST',body:JSON.stringify({p_ref:'pedido:'+p.id,p_loja:lj.id,p_loja_nome:lj.n,p_itens:it})})).json();
   if(r>0){toast(st=='s'||st=='d'?'Estoque: separação transferida do depósito para '+lj.n:'Estoque: separação reaberta, itens voltaram ao depósito');loadSal()}
   if(miss.length)toast('Estoque: '+miss.length+' item(ns) sem cadastro no catálogo não foram transferidos')}
  catch(e){toast('Estoque: não foi possível registrar a transferência ('+e.message+'). Abra o pedido e conclua de novo.')}}
 window.E28.tr=tr28;
+/* Etapa 31: importar nota fiscal (XML da NF-e ou foto) para a entrada do depósito */
+let NX=null;
+const UNM=u=>{u=N(String(u||'')).replace(/[^a-z]/g,'');if(/^(un|und|unid|unidade|pc|peca|pç)$/.test(u)||!u)return'UN';if(/^(fd|fardo|fdo)$/.test(u))return'FD';if(/^(cx|caixa|cxa)$/.test(u))return'CX';if(/^(pct|pt|pac|pacote|pk)$/.test(u))return'PCT';if(/^(dp|display|disp)$/.test(u))return'DP';return'UN'};
+const TK=s=>N(String(s||'')).replace(/[^a-z0-9]+/g,' ').split(' ').filter(t=>t.length>1&&!/^(de|da|do|com|sem|und|un|cx|fd|pct)$/.test(t));
+const nums=s=>(N(String(s||'')).match(/\d+(?:[.,]\d+)?\s*(?:ml|l|lt|g|kg)\b/g)||[]).map(x=>x.replace(/[\s,]/g,'').replace(/lt$/,'l'));
+function casa(nome,ean){ean=String(ean||'').replace(/\D/g,'');
+ if(ean.length>=8){const x=items.find(p=>String(p.b||'')==ean);if(x)return{i:x.i,ok:1}}
+ const a=TK(nome),na=nums(nome);if(!a.length)return null;let best=null,bs=0;
+ for(const p of items){if(p.s!='a')continue;const b=TK(p.n);if(!b.length)continue;let h=0;
+  for(const t of a){if(b.some(u=>u==t||(t.length>=4&&u.length>=4&&(u.startsWith(t.slice(0,4))||t.startsWith(u.slice(0,4))))))h++}
+  let sc=h/Math.max(a.length,b.length);const nb=nums(p.n);if(na.length&&nb.length&&!na.some(v=>nb.includes(v)))sc*=.3;
+  if(sc>bs){bs=sc;best=p}}
+ return best&&bs>=.4?{i:best.i,ok:0}:null}
+function lerXML(txt){const d=new DOMParser().parseFromString(txt,'text/xml');if(d.querySelector('parsererror'))throw new Error('arquivo XML inválido');
+ const g=(el,t)=>{const x=el&&el.getElementsByTagName(t)[0];return x?x.textContent.trim():''},f=v=>parseFloat(String(v).replace(',','.'))||0;
+ const det=[...d.getElementsByTagName('det')];if(!det.length)throw new Error('não parece um XML de NF-e (sem itens)');
+ const emit=d.getElementsByTagName('emit')[0],rows=det.map(x=>{const pr=x.getElementsByTagName('prod')[0];
+  const nome=g(pr,'xProd'),e1=g(pr,'cEAN'),e2=g(pr,'cEANTrib'),ean=/^\d{8,14}$/.test(e1)?e1:(/^\d{8,14}$/.test(e2)?e2:'');
+  const qC=f(g(pr,'qCom')),qT=f(g(pr,'qTrib')),u=UNM(g(pr,'uCom')),uT=UNM(g(pr,'uTrib')),vP=f(g(pr,'vProd'));
+  let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const m=casa(nome,ean),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
+  const n=Math.round(qC)||1,q=k?n*k:0,val=g(x,'dVal');
+  return{nome,ean,i:m?m.i:null,ok:m?m.ok:0,n:String(n),u,k:k?String(k):'',val:/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'',custo:q&&vP?Math.round(vP/q*10000)/10000:null,on:!!m}});
+ return{src:'xml',forn:g(emit,'xFant')||g(emit,'xNome'),nota:g(d.getElementsByTagName('ide')[0],'nNF'),rows}}
+function lerFoto(txt){const L=String(txt||'').split('\n').map(s=>s.trim()).filter(s=>s.length>5),rows=[],vis=new Set();
+ for(const l of L){const ean=(l.match(/\b\d{13}\b|\b\d{8}\b/)||[''])[0],m=casa(l.replace(/\b\d{6,}\b/g,' '),ean);if(!m||vis.has(m.i))continue;vis.add(m.i);
+  const um=l.match(/\b(UN|UND|CX|FD|PCT|PC|DP)\b\s*([\d]+(?:[.,]\d+)?)/i),u=um?UNM(um[1]):'UN',pp=P(m.i);
+  const k=u=='UN'?1:(pp&&pp.pun==u&&pp.puq?pp.puq:0),n=um?Math.round(parseFloat(um[2].replace(',','.')))||1:1;
+  rows.push({nome:l,ean,i:m.i,ok:m.ok,n:String(n),u,k:k?String(k):'',val:'',custo:null,on:true})}
+ return{src:'foto',forn:'',nota:'',rows}}
+function drawX(){const h=$('sh'),R=NX.rows,sel=R.filter(r=>r.on&&r.i!=null);
+ h.innerHTML='<h2>'+(NX.src=='xml'?'Nota fiscal (XML)':'Nota fiscal (foto)')+'</h2><p class="mu">'+(NX.forn?E(NX.forn)+' · ':'')+(NX.nota?'NF '+E(NX.nota)+' · ':'')+R.length+' linha(s) · ⚠ = achado pelo nome, confira</p>'+
+ (NX.src=='foto'?'<div class="e28-note">Leitura por foto pode errar: <b>confira produto e quantidade</b> de cada linha.</div>':'')+
+ R.map((r,k)=>{const p=r.i!=null&&P(r.i),un=(r.u=='UN'?1:parseInt(r.k)||0)*(parseInt(r.n)||0);
+  return'<div class="e28-x'+(r.on?'':' off')+'"><label class="e28-xc"><input type="checkbox" data-x="on" data-k="'+k+'"'+(r.on?' checked':'')+(p?'':' disabled')+'> <span class="mu">'+E(r.nome)+'</span></label>'+
+  (r.bx?'<input data-x="bq" data-k="'+k+'" placeholder="Buscar produto do catálogo..." value="'+E(r.bq||'')+'" autocomplete="off">'+(r.bq&&r.bq.length>1?'<div class="sg e28-sg">'+items.filter(x=>x.s=='a'&&N(x.n).includes(N(r.bq))).slice(0,5).map(x=>'<div class="so" data-x="pk" data-k="'+k+'" data-i="'+x.i+'"><span>'+E(x.n)+'</span></div>').join('')+'</div>':''):
+   '<button class="e28-xp" data-x="bx" data-k="'+k+'">'+(p?(r.ok?'':'⚠ ')+'<b>'+E(p.n)+'</b>':'<b class="e28-xr">Não encontrado no catálogo · tocar para escolher</b>')+'</button>')+
+  '<div class="e28-xq"><input data-x="n" data-k="'+k+'" inputmode="numeric" maxlength="5" value="'+E(r.n)+'"><select data-x="u" data-k="'+k+'">'+UN.map(u=>'<option'+(u==r.u?' selected':'')+'>'+u+'</option>').join('')+'</select>'+
+  (r.u!='UN'?'<span>×</span><input data-x="k" data-k="'+k+'" inputmode="numeric" maxlength="4" placeholder="un" value="'+E(r.k)+'">':'')+
+  '<input type="date" data-x="val" data-k="'+k+'" value="'+E(r.val)+'" aria-label="Validade"><b>'+(un?'= '+un+' un':'?')+'</b></div></div>'}).join('')+
+ '<button class="btn ok" data-x="add"'+(sel.length?'':' disabled')+'>Adicionar '+sel.length+' item(ns) à entrada</button><button class="btn" data-x="cx">Cancelar</button>'}
+const NXup=e=>{const t=e.target,k=+t.dataset.k,r=NX&&NX.rows[k];if(!r||!t.dataset.x)return;const a=t.dataset.x;
+ if(a=='on')r.on=t.checked;else if(a=='bq'){r.bq=t.value;const p=t.selectionStart;drawX();const z=document.querySelector('[data-x="bq"][data-k="'+k+'"]');if(z){z.focus();z.setSelectionRange(p,p)}return}
+ else if(a=='n'||a=='k')r[a]=t.value.replace(/\D/g,'');else if(a=='u'){r.u=t.value;const pp=P(r.i);r.k=r.u=='UN'?'':(r.k||(pp&&pp.pun==r.u&&pp.puq?String(pp.puq):''))}else if(a=='val')r.val=t.value;
+ if(a=='u'||a=='on')drawX();else{const b=t.closest('.e28-x').querySelector('.e28-xq b'),un=(r.u=='UN'?1:parseInt(r.k)||0)*(parseInt(r.n)||0);if(b)b.textContent=un?'= '+un+' un':'?'}};
+$('sh').addEventListener('change',e=>{if(sh=='e28x')NXup(e)});
+$('sh').addEventListener('input',e=>{if(sh=='e28x'&&e.target.tagName=='INPUT'&&e.target.type!='checkbox'&&e.target.type!='date')NXup(e)});
+$('sh').addEventListener('click',e=>{if(sh!='e28x'||!NX)return;const b=e.target.closest('[data-x]');if(!b||b.tagName=='INPUT'||b.tagName=='SELECT')return;const a=b.dataset.x,r=NX.rows[+b.dataset.k];
+ if(a=='cx'){NX=null;sh='e28e';return sheet()}
+ if(a=='bx'){r.bx=1;r.bq='';drawX();const z=document.querySelector('[data-x="bq"][data-k="'+b.dataset.k+'"]');if(z)z.focus();return}
+ if(a=='pk'){r.i=+b.dataset.i;r.ok=1;r.on=true;r.bx=0;const pp=P(r.i);if(r.u!='UN'&&!r.k&&pp&&pp.pun==r.u&&pp.puq)r.k=String(pp.puq);return drawX()}
+ if(a=='add'){const L=NX.rows.filter(r=>r.on&&r.i!=null),bad=L.find(r=>!(parseInt(r.n)>0)||(r.u!='UN'&&!(parseInt(r.k)>0)));
+  if(bad)return toast('Informe quantidade'+(bad.u!='UN'?' e unidades por '+bad.u:'')+' em: '+(P(bad.i)||{}).n);
+  if(!ENT)newEnt();if(NX.forn&&!ENT.forn)ENT.forn=NX.forn.slice(0,120);if(NX.nota&&!ENT.nota)ENT.nota=NX.nota.slice(0,60);
+  L.forEach(r=>{const k=r.u=='UN'?1:parseInt(r.k),n=parseInt(r.n);ENT.itens.push({i:r.i,n,u:r.u,k,q:n*k,val:r.val||'',custo:r.custo});const pp=P(r.i);if(pp&&r.u!='UN'&&!pp.puq){pp.pun=r.u;pp.puq=k;save()}});
+  sv(KE,ENT);toast('+'+L.length+' item(ns) da nota na entrada. Confira e conclua.');NX=null;sh='e28e';return sheet()}});
+async function impNota(f){const xml=/\.xml$/i.test(f.name)||/xml/.test(f.type);
+ try{if(xml){NX=lerXML(await f.text())}else{toast('Lendo a nota pela foto... pode demorar');await loadScr('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');const r=await Tesseract.recognize(f,'por');NX=lerFoto(r.data.text||'');if(!NX.rows.length){NX=null;return toast('Não reconheci produtos do catálogo na foto. Tente uma foto mais nítida ou o XML.')}}
+  sh='e28x';sheet()}catch(e){NX=null;toast('Não foi possível ler a nota: '+e.message)}}
+const fiN=document.createElement('input');fiN.type='file';fiN.accept='.xml,text/xml,application/xml,image/*';fiN.hidden=true;document.body.appendChild(fiN);
+fiN.onchange=()=>{const f=fiN.files[0];fiN.value='';if(f)impNota(f)};
+$('sh').addEventListener('click',e=>{if(sh=='e28e'&&e.target.closest('[data-e28="nf"]'))fiN.click()});
+window.E28.nx={lerXML,lerFoto,imp:impNota};
+
 showBtn();if(adm())loadSal();
 })();
 </script>
