@@ -927,7 +927,7 @@ if(a=='ok'&&x){const bv=($('eb')||{value:x.b||''}).value.replace(/\D/g,''),bm=bv
 if(a=='rp'&&x){return ask({t:'Remover foto?',m:'Remover a foto de <b>'+E(x.n)+'</b>?',ok:'Remover',d:1,fn:()=>{delete imgs[x.i];saveI();draw();sh='i';sel=x.i;sheet()}})}
 if(a=='tg'&&x){x.s=x.s=='a'?'d':'a';save();return close()}
 if(a=='de'&&x){return ask({t:'Apagar produto?',m:'Deseja mesmo apagar <b>'+E(x.n)+'</b> da lista?',ok:'Apagar',d:1,fn:()=>{items=items.filter(v=>v!==x);delete imgs[x.i];save();saveI();close()}})}
-if(a=='ad'||a=='adf'){const c=$('ncat').value;let n=0,dup=[],ult=null;$('nn').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const t={i:nextId(),n:s,c:c||detCat(s),s:'a',l:false};t.n=fmt(t)||s;if(fmtBr)t.m=fmtBr;{const g=SGB.find(v=>N(v.n)==N(t.n)||N(v.n)==N(s));if(g){t.n=g.n;t.k0=g.n;if(!c)t.c=g.c}}const o=items.find(v=>N(v.n)==N(t.n));
+if(a=='ad'||a=='adf'){const c=$('ncat').value;let n=0,dup=[],ult=null;$('nn').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const t={i:nextId(),n:s,c:c||detCat(s),s:'a',l:false};t.n=fmt(t)||s;if(fmtBr)t.m=fmtBr;{const g=SGB.find(v=>N(v.n)==N(t.n)||N(v.n)==N(s));if(g){t.n=g.n;t.k0=g.n;{const e=EANS[N(g.n)];if(e&&!items.some(z=>z.b==e))t.b=e}if(!c)t.c=g.c}}const o=items.find(v=>N(v.n)==N(t.n));
 if(o){if(o.s=='d'){o.s='a';n++;ult=o}else{dup.push(t.n);ult=o}}else{items.push(t);n++;ult=t}});
 save();toast(n+' adicionado(s)'+(dup.length?'. Já existiam: '+dup.join(', '):''));if(a=='adf'&&ult&&n+dup.length==1){sel=ult.i;draw();return ofOpen()}return close()}
 if(a=='qy'){const f=cfg.fn;cfg=null;return f()}if(a=='qn'){sh=cfg&&cfg.p||null;cfg=null;if(!sh)sel=null;return sheet()}if(a=='cn'){const v=$('nc').value.trim();if(!v){toast('Digite o nome da categoria');return}if(CATS.some(c=>N(c)==N(v))){toast('Essa categoria já existe');return}ncv=v;cst=1;return sheet()}if(a=='cb'){cst=0;return sheet()}if(a=='cy'){const c=addCat(ncv);if(c){cat=c;toast('Categoria criada')}ncv='';cst=0;return close()}if(a=='fx'){const n=items.filter(v=>fmt(v)!=v.n).length;if(!n){toast('Nada a corrigir');return}return ask({t:'Corrigir nomes?',m:n+' produto(s) serão renomeados para o padrão. Fotos, categorias e IDs não mudam.',ok:'Corrigir',fn:()=>{items.forEach(v=>{const z=fmt(v);if(z)v.n=z});save();toast(n+' corrigido(s)');close()}})}
@@ -984,7 +984,7 @@ items.forEach(x=>learn(x.n));
 /* ===== AUTOCOMPLETE ===== */
 /* Etapa 15: as listas de sugestão (BASE DE REFERÊNCIA) NÃO ficam mais neste arquivo público; vêm do Supabase (tabela catalogo_sugestoes) só após o login e ficam guardadas no aparelho */
 let SUG=(()=>{try{return JSON.parse(localStorage.getItem('mp-sug-v1')||'{}')||{}}catch(e){return {}}})();const SG=k=>SUG&&SUG[k]?SUG[k].split('|'):[];
-const SGB=[];function buildSGB(){SGB.length=0;if(D)D.split('\n').forEach(l=>{const p=l.split('#');p[1].split('|').forEach(n=>SGB.push({n:n[0]=='~'?n.slice(1):n,c:p[0]}))});
+let E27s=null,E27m={};const EAN27=new Proxy({},{get:(o,k)=>{const s=String((SUG&&SUG.EAN)||'');if(s!==E27s){E27s=s;E27m={};s.split('|').forEach(p=>{const i=p.lastIndexOf('=');if(i>0)E27m[N(p.slice(0,i))]=p.slice(i+1)})}return E27m[k]}});let EANS={},EANR={};const SGB=[];function buildSGB(){SGB.length=0;EANS={};EANR={};if(D)D.split('\n').forEach(l=>{const p=l.split('#');p[1].split('|').forEach(n=>SGB.push({n:n[0]=='~'?n.slice(1):n,c:p[0]}))});
 SG('BEB').forEach(n=>SGB.push({n:n,c:'Bebidas Alcoólicas'}));
 SG('REFRI').forEach(n=>SGB.push({n:n,c:'Refrigerantes'}));
 SG('ENERG').forEach(n=>SGB.push({n:n,c:'Energéticos e Isotônicos'}));
@@ -994,7 +994,8 @@ SG('PADAR').forEach(n=>SGB.push({n:n,c:'Padaria, Pães e Bolos'}));
 SG('FRIOS').forEach(n=>SGB.push({n:n,c:'Frios e Laticínios'}));
 SG('CONGEL').forEach(n=>SGB.push({n:n,c:'Congelados'}));
 SGB.forEach(x=>{try{learn(x.n)}catch(e){}});
-[['HIGIE','Higiene e Beleza'],['PETS','Pet'],['CHOCO','Chocolates, Balas e Doces'],['SALGA','Salgadinhos e Snacks'],['MERCE','Mercearia'],['LIMPE','Limpeza'],['BISCO','Biscoitos e Wafers']].forEach(([S,c])=>SG(S).forEach(n=>SGB.push({n:n.replace(/(\d)\.(\d)/g,'$1,$2'),c:c})));
+SGB.forEach(x=>{const e=EAN27[N(x.n)];if(e){EANS[N(x.n)]=e;if(!EANR[e])EANR[e]=x}});[['HIGIE','Higiene e Beleza'],['PETS','Pet'],['CHOCO','Chocolates, Balas e Doces'],['SALGA','Salgadinhos e Snacks'],['MERCE','Mercearia'],['LIMPE','Limpeza'],['BISCO','Biscoitos e Wafers']].forEach(([S,c])=>SG(S).forEach(n=>SGB.push({n:n.replace(/(\d)\.(\d)/g,'$1,$2'),c:c})));
+SGB.forEach(x=>{const e=EAN27[N(x.n)];if(e){EANS[N(x.n)]=e;if(!EANR[e])EANR[e]=x}});
 }
 let sgL=[],sgI=-1;
 const sgLine=t=>{const v=t.value,p=t.selectionStart,a=p?v.lastIndexOf('\n',p-1)+1:0;let b=v.indexOf('\n',p);if(b<0)b=v.length;return[a,b,v.slice(a,b)]};
@@ -1068,7 +1069,7 @@ function edCode(code){const x=items.find(v=>v.i==bcEd);stopCam();sel=bcEd;bcEd=n
  toast('✓ '+code);ofOpen(code)}
 async function lookup(code){code=String(code||'').replace(/\D/g,'');if(code.length<8){toast('Código inválido');return}if(bcEd!=null)return edCode(code);if(bcFind){bcFind=false;const fx=items.find(x=>x.b==code);if(fx){stopCam();sel=fx.i;sh='i';try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}return sheet()}toast('Código '+code+' não cadastrado');}
 const ex=items.find(x=>x.b==code);if(ex){toast('Já cadastrado: '+ex.n);stopCam();sel=ex.i;sh='i';sheet();return}
-toast('Buscando '+code+'...');const fr=bc.frame;bc={code,frame:fr};
+{const g=EANR[code];if(g){bc={code,frame:bc.frame,raw:g.n,c0:g.c,url:''};return confirmBc()}}toast('Buscando '+code+'...');const fr=bc.frame;bc={code,frame:fr};
 try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_pt,brands,quantity,image_front_small_url,image_front_url'),j=await r.json();
 if(j.status==1&&j.product){const p=j.product;let nm=(p.product_name_pt||p.product_name||'').trim();const br=(p.brands||'').split(',')[0].trim(),q=(p.quantity||'').trim();
 if(nm){if(br&&!N(nm).includes(N(br)))nm+=' '+br.toUpperCase();bc.raw=[nm,q].filter(Boolean).join(' ');bc.url=p.image_front_small_url||p.image_front_url||'';return confirmBc()}}
@@ -1076,7 +1077,7 @@ bc.msg='Código '+code+' não encontrado na base. Tire uma foto da embalagem (OC
 catch(e){bc.msg='Não foi possível consultar a internet. Tente a foto da embalagem (OCR) ou adicione manualmente.'}
 bc.cam=false;sh='b';sheet()}
 async function confirmBc(){bc.img='';if(bc.url){try{bc.img=await toImg(bc.url,true)}catch(e){}}if(!bc.img&&bc.frame)bc.img=bc.frame;
-const t={n:bc.raw,c:detCat(bc.raw)};t.n=fmt(t)||bc.raw;bc.name=t.n;bc.cat=t.c;const k=kk(t.n),d=k.w.length>1&&items.find(x=>same(kk(x.n),k));bc.dup=d?d.n:'';sh='b2';sheet()}
+const t={n:bc.raw,c:bc.c0||detCat(bc.raw)};t.n=bc.c0?bc.raw:(fmt(t)||bc.raw);bc.name=t.n;bc.cat=t.c;const k=kk(t.n),d=k.w.length>1&&items.find(x=>same(kk(x.n),k));bc.dup=d?d.n:'';sh='b2';sheet()}
 function ocrFind(txt){const SKW=new Set(['para','com','sem','por','que','dos','das','uma','mais']),T=[...new Set(N(txt).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!SKW.has(w)))],seen=new Set(),out=[];
 if(T.length<2)return[];items.concat(SGB).forEach(x=>{const k=N(x.n);if(seen.has(k))return;seen.add(k);const w=[...new Set(k.split(/[^a-z0-9]+/).filter(v=>v.length>2))],h=w.filter(v=>T.includes(v)).length;if(h>=2){out.push({n:x.n,c:x.c,s:h-0.3*(w.length-h)})}});
 return out.sort((a,b)=>b.s-a.s).slice(0,6)}
@@ -1399,11 +1400,13 @@ function clrSes(){sbTok='';sbRef='';sbExp=0;try{localStorage.removeItem('catalog
 function revoke(t){if(!t)return Promise.resolve();return Promise.race([fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))])}
 function sesExp(m){if(!sbRef&&!sbTok&&!gIsOpen())return;clrSes();sh=null;try{sheet()}catch(e){}gShow(m||'Sua sessão expirou. Entre novamente.','login')}
 /* Etapa 14: catálogo de fábrica carregado do Supabase só com sessão e perfil válidos */
-async function fabLoad(){if(D||!sbTok)return;try{const r=await(await sbF('catalogo_fabrica?select=dados&id=eq.1')).json(),t=r&&r[0]&&r[0].dados;if(!t)return;D=t;try{localStorage.setItem('mp-fab-v1',t)}catch(e){}
+async function ref27(){if(!sbTok)return;try{const g=async(t,k,clr)=>{const r=await(await sbF(t+'?select=atualizado_em&id=eq.1')).json(),a=r&&r[0]&&r[0].atualizado_em;if(a&&localStorage.getItem(k)!==a){clr();R27[k]=a}};await g('catalogo_fabrica','mp-fab-at',()=>{D=''});await g('catalogo_sugestoes','mp-sug-at',()=>{SUG={}})}catch(e){}}
+const R27={},ok27=k=>{if(R27[k]){try{localStorage.setItem(k,R27[k])}catch(e){}delete R27[k]}};
+async function fabLoad(){if(D||!sbTok)return;try{const r=await(await sbF('catalogo_fabrica?select=dados&id=eq.1')).json(),t=r&&r[0]&&r[0].dados;if(!t)return;D=t;try{localStorage.setItem('mp-fab-v1',t)}catch(e){}ok27('mp-fab-at');
 D.split('\n').forEach(l=>{const c=l.split('#')[0];if(c&&!CATS.includes(c))CATS.push(c)});
 if(!items.length){let id=0;D.split('\n').forEach(l=>{const p=l.split('#');p[1].split('|').forEach(n=>{const lo=n[0]=='~';items.push({i:id++,n:lo?n.slice(1):n,c:p[0],s:'a',l:lo})})});catSeed=true;try{localStorage.setItem('mp-catseed','1')}catch(e){}normT();save();draw()}
 try{buildSGB()}catch(e){}}catch(e){}}
-async function sugLoad(){if(!sbTok||(SUG&&Object.keys(SUG).length))return;try{const r=await(await sbF('catalogo_sugestoes?select=dados&id=eq.1')).json(),t=r&&r[0]&&r[0].dados;if(!t||typeof t!='object')return;SUG=t;try{localStorage.setItem('mp-sug-v1',JSON.stringify(t))}catch(e){}try{buildSGB()}catch(e){}}catch(e){}}
+async function sugLoad(){if(!sbTok||(SUG&&Object.keys(SUG).length))return;try{const r=await(await sbF('catalogo_sugestoes?select=dados&id=eq.1')).json(),t=r&&r[0]&&r[0].dados;if(!t||typeof t!='object')return;SUG=t;try{localStorage.setItem('mp-sug-v1',JSON.stringify(t))}catch(e){}ok27('mp-sug-at');try{buildSGB()}catch(e){}}catch(e){}}
 async function gLogin(){const m=$('gmsg'),b=$('glb'),em=$('gle').value.trim(),pw=$('glp').value,say=t=>{m.textContent=t;m.hidden=!t};
 if(b.disabled)return;if(!em||!pw)return say('Informe e-mail e senha.');b.disabled=true;say('Entrando…');
 try{setSes(await authCall('password',{email:em,password:pw}))}catch(e){b.disabled=false;return say(e&&e.status==429?'Muitas tentativas. Aguarde alguns minutos e tente de novo.':e&&e.status?'E-mail ou senha incorretos.':'Sem conexão. Verifique a internet e tente de novo.')}
@@ -1420,7 +1423,7 @@ if(off){let c=null;try{c=JSON.parse(localStorage.getItem('mp8-sess-v1'))}catch(_
  if(c&&c.uid&&c.role&&a.u&&a.u==c.uid&&a.t&&Date.now()-a.t<GOFF){if(!sbTok){sbRef=r;sbExp=0}uid=c.uid;role=c.role;nm=c.nm||'';adm=role=='admin'}
  else{sbTok='';sbRef='';sbExp=0;role='';uid='';gShow('Sem conexão. Para entrar neste aparelho é preciso internet.','login');$('gate').dataset.off='1';return}}
 if(!role){await revoke(sbTok);clrSes();return gShow('Esta conta não tem perfil de acesso ao Market Pages. Fale com o administrador.','login')}
-gOpen();applyRO();sbSt('● conectando...');await fabLoad();await sugLoad();await sbPull()}
+gOpen();applyRO();sbSt('● conectando...');await ref27();await fabLoad();await sugLoad();await sbPull()}
 addEventListener('online',()=>{if(!gIsOpen()&&$('gate').dataset.off=='1')gBoot()});
 setInterval(()=>{if(gIsOpen()&&navigator.onLine&&sbRef)sbTk()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gIsOpen()&&navigator.onLine&&sbRef)sbTk()});
