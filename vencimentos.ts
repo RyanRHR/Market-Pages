@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     const rot = (kv || []).find((r: any) => r.key === 'rotina')?.value || null, lojas = (kv || []).find((r: any) => r.key === 'lojas')?.value || [];
     const mnow = (dry || teste) && typeof b.min === 'number' ? b.min : minSP();
     const silencio = mnow < hm(rot?.silencio?.ini, 270) || mnow >= hm(rot?.silencio?.fim, 720);
-    let q = sb.from('lotes').select('id,loja_id,loja_nome,produto_n,validade,qtd').is('baixado_em', null);
+    let q = sb.from('lotes').select('id,loja_id,loja_nome,produto_n,validade,qtd').is('baixado_em', null).neq('loja_id', 'dep'); // depósito (Etapa 28) não é loja: fica só no app, para admins
     if (teste) q = q.like('produto_n', '[TESTE]%');
     const { data: L0, error: e1 } = await q;
     if (e1) throw e1;
