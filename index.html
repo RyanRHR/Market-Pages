@@ -2219,12 +2219,12 @@ new MutationObserver(go).observe(vv,{attributes:true,attributeFilter:['hidden','
 })();
 </script>
 <script id="mp28">/* ===== Etapa 28: Estoque (depósito) — entrada bipando, saldo, ajustes, movimentos. Só admin. ===== */
-(()=>{const $=id=>document.getElementById(id),bn=$('bn'),KE='mp28-ent-v1',KSAL='mp28-sal-v1';
+(()=>{const $=id=>document.getElementById(id),bn=$('bn'),KE='mp28-ent-v1',KSAL='mp28-sal-v2';
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const uid28=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const UN=['UN','DP','FD','CX','PCT'],MOT=['Contagem','Avaria','Vencido','Perda/furto','Uso interno','Outro'];
 const adm=()=>role=='admin',P=i=>items.find(x=>x.i==i),nmP=i=>(P(i)||{}).n||('Produto #'+i);
-let SAL=ld(KSAL,{t:0,m:{},u:{}}),ENT=ld(KE,null),EQ=null,MV=null,busy=false,eq28='';
+let SAL=ld(KSAL,{t:0,L:{},U:{}}),ENT=ld(KE,null),EQ=null,MV=null,busy=false,eq28='',LOC='dep';
 const es=document.createElement('section');es.className='dv e28';es.id='es';es.hidden=true;($('vv')||$('pv')).after(es);
 /* ---- botão Estoque na barra (ao lado de Validade), só admin ---- */
 const bv=bn.querySelector('[data-n="v"]'),be=document.createElement('button');be.className='bn-i';be.dataset.n='e';be.hidden=true;be.innerHTML=ic('package',24)+'<span>Estoque</span>';(bv||bn.querySelector('[data-n="m"]')).after(be);
@@ -2240,29 +2240,29 @@ MP3.nav.e=()=>view=='e'?window.scrollTo({top:0,behavior:'smooth'}):showE();
 const _sv=setView;setView=function(){es.hidden=true;return _sv.apply(this,arguments)};
 bn.addEventListener('click',e=>{const b=e.target.closest('.bn-i');if(b&&b.dataset.n!='e'&&b.dataset.n!='m'&&view=='e'){es.hidden=true}},true);
 /* ---- dados ---- */
-async function loadSal(){if(!adm()||!sbTok)return;try{const r=await(await sbF('estoque_saldo?select=produto_i,local,saldo,ult,ult_ent&local=eq.dep')).json(),m={},u={};r.forEach(x=>{m[x.produto_i]=x.saldo;u[x.produto_i]=[x.ult,x.ult_ent]});SAL={t:Date.now(),m,u};sv(KSAL,SAL);if(view=='e')render();if(sh=='i'||sh=='e28p')sheet()}catch(e){if(view=='e'){es.dataset.err=e.message;render()}}}
-const sal=i=>SAL.m[i]||0,tem=i=>i in SAL.m;
+async function loadSal(){if(!adm()||!sbTok)return;try{const r=await(await sbF('estoque_saldo?select=produto_i,local,saldo,ult,ult_ent')).json(),L={},U={};r.forEach(x=>{(L[x.local]=L[x.local]||{})[x.produto_i]=x.saldo;(U[x.local]=U[x.local]||{})[x.produto_i]=[x.ult,x.ult_ent]});SAL={t:Date.now(),L,U};sv(KSAL,SAL);if(view=='e')render();if(sh=='i'||sh=='e28p')sheet()}catch(e){if(view=='e'){es.dataset.err=e.message;render()}}}
+const LM=(l)=>SAL.L[l||LOC]||{},sal=(i,l)=>LM(l||'dep')[i]||0,tem=(i,l)=>i in LM(l||'dep'),lojaN=id=>id=='dep'?'Depósito':((LOJ||[]).find(x=>x.id==id)||{}).n||id;
 const embTx=(x,u)=>{const p=P(x);if(!p||!p.puq||!p.pun||u<p.puq)return '';const k=Math.floor(u/p.puq),r=u%p.puq;return k+' '+p.pun+(r?' + '+r:'')};
 const fd=s=>s?new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
 const fdd=s=>{if(!s)return '';const[a,m,d]=s.slice(0,10).split('-');return d+'/'+m+'/'+a};
 const thumb=i=>{const u=imgs[i];return u?'<img class="e28-th" src="'+E(typeof u=='string'?u:u.u||'')+'" alt="" loading="lazy">':'<span class="e28-th e28-ph">'+ic('package',20)+'</span>'};
 /* ---- tela ---- */
-function render(){if(es.hidden)return;const L=LOJ||[],q=N(eq28),ids=Object.keys(SAL.m).map(Number),
+function render(){if(es.hidden)return;const L=LOJ||[],q=N(eq28),ids=Object.keys(LM()).map(Number),sal=i=>LM()[i]||0,
  low=i=>{const s=sal(i),p=P(i);return s>0&&s<=Math.max(5,(p&&p.puq)||0)},
  rows=ids.filter(i=>!q||N(nmP(i)).includes(q)||(P(i)&&String(P(i).b||'').includes(eq28.replace(/\D/g,'')||'#'))).sort((a,b)=>(sal(a)<=0)-(sal(b)<=0)||nmP(a).localeCompare(nmP(b),'pt')),
  nC=ids.filter(i=>sal(i)>0).length,nL=ids.filter(low).length,nZ=ids.filter(i=>sal(i)<=0).length;
- es.innerHTML='<div class="e28-h"><h2>Estoque</h2><div class="mu">Saldo do depósito'+(SAL.t?' · atualizado '+new Date(SAL.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>'+
- '<div class="e28-ch"><button class="on">Depósito</button>'+L.map(l=>'<button disabled title="As lojas entram na próxima etapa">'+E(l.n)+'</button>').join('')+'</div>'+
+ es.innerHTML='<div class="e28-h"><h2>Estoque</h2><div class="mu">Saldo '+(LOC=='dep'?'do depósito':'em '+E(lojaN(LOC)))+(SAL.t?' · atualizado '+new Date(SAL.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>'+
+ '<div class="e28-ch"><button data-e28="loc" data-l="dep" class="'+(LOC=='dep'?'on':'')+'">Depósito</button>'+L.map(l=>'<button data-e28="loc" data-l="'+E(l.id)+'" class="'+(LOC==l.id?'on':'')+'">'+E(l.n)+'</button>').join('')+'</div>'+
  (ENT&&ENT.itens.length?'<button class="e28-cont" data-e28="ent">Entrada em andamento · '+ENT.itens.length+' item(ns) · <b>Continuar</b></button>':'')+
  '<div class="e28-k"><div class="g"><b>'+nC+'</b><span>com saldo</span></div><div class="w"><b>'+nL+'</b><span>acabando</span></div><div class="r"><b>'+nZ+'</b><span>zerados</span></div></div>'+
  '<div class="e28-s"><input id="e28q" placeholder="Buscar produto ou código..." value="'+E(eq28)+'" autocomplete="off" enterkeyhint="search"><button class="ebb" data-e28="bf" aria-label="Ler código de barras">'+ic('barcode',22)+'</button></div>'+
  (es.dataset.err?'<div class="mu" style="margin:6px 2px">Não foi possível atualizar ('+E(es.dataset.err)+'). Mostrando o último saldo salvo.</div>':'')+
- (rows.length?rows.map(i=>{const s=sal(i),u=SAL.u[i]||[],et=embTx(i,s);return '<button class="e28-r'+(s<=0?' z':low(i)?' l':'')+'" data-e28="p" data-i="'+i+'">'+thumb(i)+'<span class="n"><b>'+E(nmP(i))+'</b><span>'+(u[1]?'Entrada '+fd(u[1]):'')+(u[0]&&u[0]!=u[1]?' · mov. '+fd(u[0]):'')+'</span></span><span class="q"><b>'+s+'</b><span>un'+(et?' · '+E(et):'')+'</span></span></button>'}).join(''):'<div class="empty">'+(ids.length?'Nada encontrado.':'Nenhum produto no estoque ainda.<br>Toque em <b>Registrar entrada</b> quando a mercadoria chegar.')+'</div>')+
- '<button class="e28-fab" data-e28="ent">'+ic('plus',20)+' Registrar entrada</button>';
+ (rows.length?rows.map(i=>{const s=sal(i),u=(SAL.U[LOC]||{})[i]||[],et=embTx(i,s);return '<button class="e28-r'+(s<=0?' z':low(i)?' l':'')+'" data-e28="p" data-i="'+i+'">'+thumb(i)+'<span class="n"><b>'+E(nmP(i))+'</b><span>'+(LOC=='dep'?(u[1]?'Entrada '+fd(u[1]):'')+(u[0]&&u[0]!=u[1]?' · mov. '+fd(u[0]):''):(u[0]?'Última separação '+fd(u[0]):''))+'</span></span><span class="q"><b>'+s+'</b><span>un'+(et?' · '+E(et):'')+'</span></span></button>'}).join(''):'<div class="empty">'+(ids.length?'Nada encontrado.':LOC=='dep'?'Nenhum produto no estoque ainda.<br>Toque em <b>Registrar entrada</b> quando a mercadoria chegar.':'Nada transferido para esta loja ainda.<br>O estoque da loja entra quando uma separação é concluída.')+'</div>')+
+ (LOC=='dep'?'<button class="e28-fab" data-e28="ent">'+ic('plus',20)+' Registrar entrada</button>':'');
  delete es.dataset.err}
 es.addEventListener('input',e=>{if(e.target.id=='e28q'){eq28=e.target.value;const p=e.target.selectionStart;render();const t=$('e28q');t.focus();t.setSelectionRange(p,p)}});
 es.addEventListener('click',e=>{const b=e.target.closest('[data-e28]');if(!b)return;const a=b.dataset.e28;
- if(a=='ent')return openEnt();if(a=='p')return openP(+b.dataset.i);if(a=='bf'){bcEst='f';return startScan()}});
+ if(a=='loc'){LOC=b.dataset.l;eq28='';render();return}if(a=='ent')return openEnt();if(a=='p')return openP(+b.dataset.i);if(a=='bf'){bcEst='f';return startScan()}});
 /* ---- entrada ---- */
 function newEnt(){ENT={id:uid28(),forn:'',nota:'',itens:[],ini:new Date().toISOString()};sv(KE,ENT)}
 function openEnt(){if(!ENT)newEnt();sh='e28e';sheet()}
@@ -2295,12 +2295,12 @@ function drawQ(){const h=$('sh'),p=P(EQ.i),u=qtdU(EQ),s=sal(EQ.i);
  '<button class="btn ok" data-e28="add"'+(u?'':' disabled')+'>Lançar +'+u+' un</button><button class="btn" data-e28="addn"'+(u?'':' disabled')+'>Lançar e bipar o próximo</button><button class="btn" data-e28="vq">Voltar</button>'}
 function drawP(){const h=$('sh'),i=MV.i,p=P(i)||{n:nmP(i)},s=sal(i),et=embTx(i,s),L=LOJ||[];
  h.innerHTML='<div class="e28-pr">'+thumb(i)+'<div><b>'+E(p.n)+'</b><div class="mu">'+[p.m,p.c,p.pun?'pedido por '+p.pun+(p.puq?' ('+p.puq+' un)':''):''].filter(Boolean).map(E).join(' · ')+'</div></div></div>'+
- '<div class="e28-sec">ESTOQUE</div><div class="e28-lj"><div class="e28-big"><span class="mu">Depósito</span><b>'+s+' un'+(et?' <small>· '+E(et)+'</small>':'')+'</b></div>'+L.map(l=>'<div><span class="mu">'+E(l.n)+'</span><b>—</b></div>').join('')+'</div><p class="mu" style="margin:4px 2px 0;font-size:12px">O saldo das lojas passa a contar na próxima etapa (separação).</p>'+
- '<div class="e28-sec">MOVIMENTOS</div>'+(MV.rows?(MV.rows.map(m=>'<div class="e28-mv"><div>'+E({entrada:'Entrada',ajuste:'Ajuste',transf:'Transferência',venda:'Venda',contagem:'Contagem'}[m.tipo]||m.tipo)+(m.motivo?' · '+E(m.motivo):'')+(m.fornecedor?' · '+E(m.fornecedor):'')+(m.nota?' NF '+E(m.nota):'')+'<span>'+new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(m.criado_nome?' · '+E(m.criado_nome):'')+(m.emb&&m.emb!='UN'?' · '+m.emb_n+' '+m.emb:'')+(m.validade?' · val. '+fdd(m.validade):'')+'</span></div><b class="'+(m.qtd>0?'e28-pl':'e28-mi')+'">'+(m.qtd>0?'+':'')+m.qtd+'</b></div>').join('')||'<div class="mu">Nenhum movimento ainda.</div>'):(MV.err?'<div class="mu">Erro ao carregar: '+E(MV.err)+'</div>':'<div class="mu">Carregando...</div>'))+
+ '<div class="e28-sec">ESTOQUE</div><div class="e28-lj"><div class="e28-big"><span class="mu">Depósito</span><b>'+s+' un'+(et?' <small>· '+E(et)+'</small>':'')+'</b></div>'+L.map(l=>'<div><span class="mu">'+E(l.n)+'</span><b>'+(tem(i,l.id)?sal(i,l.id)+' un':'—')+'</b></div>').join('')+'</div><p class="mu" style="margin:4px 2px 0;font-size:12px">Loja: o que chegou pelas separações concluídas. As vendas descontam na etapa da contagem.</p>'+
+ '<div class="e28-sec">MOVIMENTOS</div>'+(MV.rows?(MV.rows.map(m=>'<div class="e28-mv"><div>'+E({entrada:'Entrada',ajuste:'Ajuste',transf:'Transferência',venda:'Venda',contagem:'Contagem'}[m.tipo]||m.tipo)+(m.local!='dep'?' · '+E(lojaN(m.local)):'')+(m.motivo&&m.tipo!='transf'?' · '+E(m.motivo):m.tipo=='transf'&&m.local=='dep'?' · '+E(String(m.motivo||'').replace('Separação ','')):'')+(m.fornecedor?' · '+E(m.fornecedor):'')+(m.nota?' NF '+E(m.nota):'')+'<span>'+new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(m.criado_nome?' · '+E(m.criado_nome):'')+(m.emb&&m.emb!='UN'?' · '+m.emb_n+' '+m.emb:'')+(m.validade?' · val. '+fdd(m.validade):'')+'</span></div><b class="'+(m.qtd>0?'e28-pl':'e28-mi')+'">'+(m.qtd>0?'+':'')+m.qtd+'</b></div>').join('')||'<div class="mu">Nenhum movimento ainda.</div>'):(MV.err?'<div class="mu">Erro ao carregar: '+E(MV.err)+'</div>':'<div class="mu">Carregando...</div>'))+
  (MV.aj?'<div class="e28-aj"><label>Novo saldo no depósito (un)</label><input id="e28as" inputmode="numeric" maxlength="6" value="'+s+'" autocomplete="off"><label>Motivo</label><select id="e28am">'+MOT.map(x=>'<option>'+x+'</option>').join('')+'</select><button class="btn ok" data-e28="ajok"'+(busy?' disabled':'')+'>Salvar ajuste</button></div>':'')+
  '<div class="e28-two"><button class="btn" data-e28="aj">Ajustar saldo</button><button class="btn" data-e28="pe">'+ic('plus',18)+' Entrada</button></div><button class="btn" data-e28="x">Fechar</button>'}
 const _sh=sheet;sheet=function(){if(sh!='b')bcEst=null;const r=_sh.apply(this,arguments);if(sh=='e28e'&&ENT)drawEnt();else if(sh=='e28q'&&EQ)drawQ();else if(sh=='e28p'&&MV)drawP();else if(sh=='i'&&adm())addCard();return r};
-function addCard(){const x=items.find(v=>v.i==sel),h=$('sh');if(!x||!h||h.querySelector('.e28-card'))return;const s=tem(x.i)?sal(x.i)+' un':'sem estoque',d=document.createElement('button');d.className='e28-card';d.dataset.e28='p';d.dataset.i=x.i;d.innerHTML=ic('package',20)+'<span>Estoque no depósito: <b>'+E(s)+'</b></span><small>ver</small>';const ok=h.querySelector('[data-a="ok"]');ok?ok.before(d):h.appendChild(d)}
+function addCard(){const x=items.find(v=>v.i==sel),h=$('sh');if(!x||!h||h.querySelector('.e28-card'))return;const tl=(LOJ||[]).reduce((a,l)=>a+Math.max(0,sal(x.i,l.id)),0),s=(tem(x.i)?sal(x.i)+' un':'sem estoque')+(tl?' · lojas: '+tl+' un':''),d=document.createElement('button');d.className='e28-card';d.dataset.e28='p';d.dataset.i=x.i;d.innerHTML=ic('package',20)+'<span>Estoque no depósito: <b>'+E(s)+'</b></span><small>ver</small>';const ok=h.querySelector('[data-a="ok"]');ok?ok.before(d):h.appendChild(d)}
 function syncQ(){const n=$('e28qn'),k=$('e28k'),v=$('e28v'),c=$('e28c');if(n)EQ.n=n.value.replace(/\D/g,'');if(k)EQ.k=k.value.replace(/\D/g,'');if(v)EQ.val=v.value;if(c)EQ.custo=c.value.replace(/[^\d,.]/g,'')}
 function upQ(){const u=qtdU(EQ),cv=$('e28cv');if(cv)cv.innerHTML=u?(EQ.u=='UN'?'':EQ.n+' '+EQ.u+' × '+EQ.k+' un = ')+'<b>'+u+' unidades</b>':'Informe a quantidade'+(EQ.u!='UN'?' e as unidades por '+EQ.u:'');$('sh').querySelectorAll('[data-e28="add"],[data-e28="addn"]').forEach((b,j)=>{b.disabled=!u;if(!j)b.textContent='Lançar +'+u+' un'})}
 $('sh').addEventListener('input',e=>{if(sh=='e28q'){syncQ();upQ()}else if(sh=='e28e'){if(e.target.id=='e28f')ENT.forn=e.target.value;else if(e.target.id=='e28n')ENT.nota=e.target.value;else if(e.target.id=='e28b'){ENT.busca=e.target.value;const p=e.target.selectionStart;drawEnt();const t=$('e28b');t.focus();t.setSelectionRange(p,p)}sv(KE,ENT)}});
@@ -2328,11 +2328,22 @@ async function concluir(){if(busy||!ENT||!ENT.itens.length)return;busy=true;draw
  const lot=ENT.itens.filter(x=>x.lid).map(x=>{const p=P(x.i)||{};return{id:x.lid,loja_id:'dep',loja_nome:'Depósito',produto_i:x.i,produto_n:p.n||nmP(x.i),validade:x.val,qtd:x.q,ean:p.b?String(p.b):null,criado_por:uid,atualizado_por:uid,atualizado_nome:nm||null}});
  try{await sbF('estoque_mov',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(mov)});
   if(lot.length)try{await sbF('lotes',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lot)})}catch(e){toast('Estoque salvo, mas os lotes de validade não foram criados ('+e.message+')')}
-  const n=ENT.itens.reduce((a,x)=>a+x.q,0);ENT.itens.forEach(x=>{SAL.m[x.i]=(SAL.m[x.i]||0)+x.q;SAL.u[x.i]=[t,t]});sv(KSAL,SAL);ENT=null;localStorage.removeItem(KE);busy=false;sh=null;sheet();toast('Entrada concluída: +'+n+' un');render();loadSal()}
+  const n=ENT.itens.reduce((a,x)=>a+x.q,0);ENT.itens.forEach(x=>{const m=SAL.L.dep=SAL.L.dep||{},u=SAL.U.dep=SAL.U.dep||{};m[x.i]=(m[x.i]||0)+x.q;u[x.i]=[t,t]});sv(KSAL,SAL);ENT=null;localStorage.removeItem(KE);busy=false;sh=null;sheet();toast('Entrada concluída: +'+n+' un');render();loadSal()}
  catch(e){busy=false;drawEnt();toast('Não foi possível concluir ('+e.message+'). Nada foi perdido: tente de novo.')}}
 async function ajustar(){if(busy||!MV)return;const s=parseInt(($('e28as')||{}).value),m=($('e28am')||{}).value||'Outro',i=MV.i;if(!(s>=0))return toast('Informe o novo saldo');const d=s-sal(i);if(!d)return toast('O saldo já é '+s);
- busy=true;drawP();try{await sbF('estoque_mov',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{id:uid28(),produto_i:i,local:'dep',qtd:d,tipo:'ajuste',motivo:m,criado_por:uid,criado_nome:nm||null}])});SAL.m[i]=s;sv(KSAL,SAL);MV.aj=false;busy=false;toast('Saldo ajustado ('+(d>0?'+':'')+d+')');loadMv(i);drawP();render()}
+ busy=true;drawP();try{await sbF('estoque_mov',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{id:uid28(),produto_i:i,local:'dep',qtd:d,tipo:'ajuste',motivo:m,criado_por:uid,criado_nome:nm||null}])});(SAL.L.dep=SAL.L.dep||{})[i]=s;sv(KSAL,SAL);MV.aj=false;busy=false;toast('Saldo ajustado ('+(d>0?'+':'')+d+')');loadMv(i);drawP();render()}
  catch(e){busy=false;drawP();toast('Erro ao ajustar ('+e.message+')')}}
+const P2=n=>items.find(x=>x.n==n);
+async function tr28(p,st0){if(!adm()||!p||!p.id)return;const st=p.status;if(!(st=='s'||st=='d'||(st0=='s'||st0=='d')))return;
+ const lj=(LOJ||[]).find(l=>l.n==p.loja);if(!lj){toast('Estoque: loja "'+p.loja+'" não encontrada; transferência não registrada');return}
+ const it=[],miss=[];if(st=='s'||st=='d')(p.itens||[]).forEach(x=>{if(x.s=='ok'){const pr=P2(x.n);if(!pr)return miss.push(x.n);const k=parseInt(x.uq)||(x.un&&pr.pun==x.un&&pr.puq)||1;it.push({i:pr.i,q:(+x.q||0)*k})}
+  else if(x.s=='f'&&x.r){const pr=P2(x.r.n);if(!pr)return miss.push(x.r.n);it.push({i:pr.i,q:+x.r.q||0})}});
+ try{const r=await(await sbF('rpc/estoque_transf_sync',{method:'POST',body:JSON.stringify({p_ref:'pedido:'+p.id,p_loja:lj.id,p_loja_nome:lj.n,p_itens:it})})).json();
+  if(r>0){toast(st=='s'||st=='d'?'Estoque: separação transferida do depósito para '+lj.n:'Estoque: separação reaberta, itens voltaram ao depósito');loadSal()}
+  if(miss.length)toast('Estoque: '+miss.length+' item(ns) sem cadastro no catálogo não foram transferidos')}
+ catch(e){toast('Estoque: não foi possível registrar a transferência ('+e.message+'). Abra o pedido e conclua de novo.')}}
+const _sp=savP;savP=async function(p,bak){let st0=null;try{st0=bak?JSON.parse(bak).status:null}catch(e){}const ok=await _sp.apply(this,arguments);if(ok)tr28(p,st0);return ok};
+window.E28.tr=tr28;
 showBtn();if(adm())loadSal();
 })();
 </script>
