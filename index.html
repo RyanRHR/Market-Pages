@@ -707,7 +707,7 @@ body.fab-off .fab,body.fab-off .v8-fab{transform:translateY(calc(100% + 40px));o
 .e28-pl{color:var(--neon)}.e28-mi{color:#F0645A}.e28-pr{display:flex;gap:12px;align-items:center;margin-bottom:6px}.e28-pr .e28-th{width:60px;height:60px}.e28-pr b{font-size:16px}
 .e28-st{display:flex;gap:8px;align-items:center}.e28-st input{flex:1;text-align:center;font-size:26px;font-weight:800;margin:0}.e28-st .mini{width:52px;height:52px;font-size:24px}
 .e28-seg{display:flex;gap:6px}.e28-seg button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font-weight:700}.e28-seg button.on{background:var(--grad-ac);color:var(--on-ac);border-color:transparent}
-.e28-cv,.e28-note{margin-top:8px;font-size:13.5px;background:rgba(60,255,138,.08);border:1px solid rgba(60,255,138,.25);border-radius:12px;padding:9px 12px}.e28-x{border:1px solid var(--ln,#ddd);border-radius:12px;padding:8px;margin:6px 0}.e28-x.off{opacity:.55}.e28-xc{display:flex;gap:6px;align-items:flex-start;font-size:12px;margin:0}.e28-xc input{width:auto;margin-top:2px}.e28-xp{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit}.e28-xr{color:#c0392b}.e28-xq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.e28-xq input,.e28-xq select{width:auto;margin:0;min-width:0}.e28-xq input[data-x=n],.e28-xq input[data-x=k]{width:56px}.e28-xq input[type=date]{flex:1;min-width:130px}.e28-cv b,.e28-note b{color:var(--neon)}
+.e28-cv,.z33{border:1px solid var(--ln,#333);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}.z33 ul{margin:4px 0 8px 18px;padding:0}.z33c{display:flex;gap:8px;align-items:center;margin:10px 0}.z33c input{width:auto;margin:0}.e28-note{margin-top:8px;font-size:13.5px;background:rgba(60,255,138,.08);border:1px solid rgba(60,255,138,.25);border-radius:12px;padding:9px 12px}.e28-x{border:1px solid var(--ln,#ddd);border-radius:12px;padding:8px;margin:6px 0}.e28-x.off{opacity:.55}.e28-xc{display:flex;gap:6px;align-items:flex-start;font-size:12px;margin:0}.e28-xc input{width:auto;margin-top:2px}.e28-xp{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit}.e28-xr{color:#c0392b}.e28-xq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.e28-xq input,.e28-xq select{width:auto;margin:0;min-width:0}.e28-xq input[data-x=n],.e28-xq input[data-x=k]{width:56px}.e28-xq input[type=date]{flex:1;min-width:130px}.e28-cv b,.e28-note b{color:var(--neon)}
 .e28-lj{display:grid;grid-template-columns:1fr 1fr;gap:7px}.e28-lj div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;font-size:12.5px}.e28-lj b{display:block;font-size:16px}.e28-lj .e28-big{grid-column:1/-1;border-left:4px solid var(--neon)}.e28-lj .e28-big b{font-size:22px}
 .e28-mv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--bd)}.e28-mv span{display:block;color:var(--mu);font-size:11.5px}.e28-mv b{flex:none}
 .e28-card{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font:inherit;text-align:left}.e28-card span{flex:1}.e28-card small{color:var(--neon);font-weight:700}
@@ -2431,4 +2431,34 @@ window.E28.nx={lerXML,lerFoto,imp:impNota};
 showBtn();if(adm())loadSal();
 })();
 </script>
+<script id="mp33">/* Etapa 33: zerar dados de uso (pedidos, estoque, validades) com a chave de segurança. Catálogo, lojas e usuários ficam. */
+(()=>{const $=id=>document.getElementById(id),KZ='mp-zerado';
+const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1'];
+function limpar(fila){CACHES.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});if(fila)try{Object.keys(localStorage).filter(k=>/^mp8-(fila|err)-v1:/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+let ckT=0;async function chk(){if(typeof sbTok=='undefined'||!sbTok||Date.now()-ckT<60000)return;ckT=Date.now();
+ try{const k=await(await sbF('kv?select=value&key=eq.zerado_em')).json(),v=k[0]&&k[0].value;if(!v)return;const L=localStorage.getItem(KZ);if(L==v)return;
+  limpar(!!L);localStorage.setItem(KZ,v);if(L){toast('Os dados de uso foram zerados por um administrador. Atualizando...');setTimeout(()=>location.reload(),1200)}}catch(e){}}
+setTimeout(chk,4000);setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+let Z={k:'',ok:false,busy:false};
+function drawZ(){const h=$('sh');h.innerHTML='<div class="grab"></div><h2>Zerar dados de uso</h2><p class="mu">Deixa o app como se nunca tivesse sido usado. <b>Não dá para desfazer pelo app.</b></p>'+
+ '<div class="z33"><b>Será apagado</b><ul><li>Pedidos e separações (inclusive o histórico)</li><li>Estoque: entradas, transferências e ajustes</li><li>Lotes de validade, vencidos e alertas</li></ul><b>Fica como está</b><ul><li>Catálogo, fotos, categorias e códigos de barras</li><li>Lojas, rotina de visitas e usuários</li></ul></div>'+
+ '<label>Chave de segurança</label><input id="z33k" type="password" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" value="'+E(Z.k)+'">'+
+ '<label class="z33c"><input type="checkbox" id="z33c"'+(Z.ok?' checked':'')+'> Entendo que tudo isso será apagado</label>'+
+ '<button class="btn tr" data-z="go"'+(Z.busy?' disabled':'')+'>'+(Z.busy?'Apagando...':'Zerar agora')+'</button><button class="btn" data-z="x">Cancelar</button>'}
+const _s=sheet;sheet=function(){const r=_s.apply(this,arguments);if(sh=='z33')drawZ();else if(sh=='m'&&role=='admin'){const h=$('sh'),x=h&&h.querySelector('[data-a="x"]');if(x&&!h.querySelector('[data-z="open"]')){const b=document.createElement('button');b.className='btn';b.dataset.z='open';b.textContent='Zerar dados de uso';x.before(b)}}return r};
+$('sh').addEventListener('input',e=>{if(sh!='z33')return;if(e.target.id=='z33k')Z.k=e.target.value;if(e.target.id=='z33c')Z.ok=e.target.checked});
+$('sh').addEventListener('change',e=>{if(sh=='z33'&&e.target.id=='z33c')Z.ok=e.target.checked});
+$('sh').addEventListener('click',async e=>{const b=e.target.closest('[data-z]');if(!b)return;const a=b.dataset.z;
+ if(a=='open'){if(role!='admin')return;Z={k:'',ok:false,busy:false};sh='z33';return sheet()}
+ if(sh!='z33')return;if(a=='x'){Z.k='';sh='m';return sheet()}
+ if(a=='go'){if(Z.busy)return;const k=Z.k.trim();if(!k)return toast('Digite a chave de segurança');if(!Z.ok)return toast('Marque a confirmação');
+  Z.busy=true;drawZ();try{const r=await(await sbF('rpc/zerar_dados_uso',{method:'POST',body:JSON.stringify({chave:k})})).json();
+   if(!r||!r.ok){Z.busy=false;drawZ();return toast(typeof chMsg=='function'?chMsg(r):'Chave incorreta')}
+   Z.k='';limpar(true);try{const v=await(await sbF('kv?select=value&key=eq.zerado_em')).json();if(v[0])localStorage.setItem(KZ,v[0].value)}catch(e){}
+   const n=r.apagados||{};toast('Dados zerados: '+(n.pedidos||0)+' pedidos, '+(n.estoque||0)+' movimentos de estoque, '+(n.lotes||0)+' lotes. Recarregando...');setTimeout(()=>location.reload(),1500)}
+  catch(er){Z.busy=false;drawZ();toast('Não foi possível zerar: '+er.message)}}});
+window.MP33={chk,limpar};
+})();
+</script>
+
 </body></html>
