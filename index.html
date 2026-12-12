@@ -2361,13 +2361,13 @@ function casa(nome,ean){ean=String(ean||'').replace(/\D/g,'');
   for(const t of a){if(b.some(u=>u==t||(t.length>=4&&u.length>=4&&(u.startsWith(t.slice(0,4))||t.startsWith(u.slice(0,4))))))h++}
   let sc=(h/a.length+h/b.length)/2;const nb=nums(p.n);if(na.length&&nb.length&&!na.some(v=>nb.includes(v)))sc*=.3;
   if(sc>bs){bs=sc;best=p}}
- return best&&bs>=.4?{i:best.i,ok:0}:null}
+ return best&&bs>=(ean.length>=8?.5:.4)?{i:best.i,ok:0}:null}
 function lerXML(txt){const d=new DOMParser().parseFromString(txt,'text/xml');if(d.querySelector('parsererror'))throw new Error('arquivo XML inválido');
  const g=(el,t)=>{const x=el&&el.getElementsByTagName(t)[0];return x?x.textContent.trim():''},f=v=>parseFloat(String(v).replace(',','.'))||0;
  const det=[...d.getElementsByTagName('det')];if(!det.length)throw new Error('não parece um XML de NF-e (sem itens)');
  const emit=d.getElementsByTagName('emit')[0],rows=det.map(x=>{const pr=x.getElementsByTagName('prod')[0];
   const nome=g(pr,'xProd'),e1=g(pr,'cEAN'),e2=g(pr,'cEANTrib'),ean=/^\d{8,14}$/.test(e1)?e1:(/^\d{8,14}$/.test(e2)?e2:'');
-  const qC=f(g(pr,'qCom')),qT=f(g(pr,'qTrib')),u=UNM(g(pr,'uCom')),uT=UNM(g(pr,'uTrib')),vP=f(g(pr,'vProd'));
+  const qC=f(g(pr,'qCom')),qT=f(g(pr,'qTrib')),u=UNM(g(pr,'uCom')),uT=UNM(g(pr,'uTrib')),vP=f(g(pr,'vProd'))-f(g(pr,'vDesc'));
   let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const m=casa(nome,ean),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
   const n=Math.round(qC)||1,q=k?n*k:0,val=g(x,'dVal');
   return{nome,ean,i:m?m.i:null,ok:m?m.ok:0,n:String(n),u,k:k?String(k):'',val:/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'',custo:q&&vP?Math.round(vP/q*10000)/10000:null,on:!!m}});
