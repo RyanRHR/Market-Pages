@@ -707,7 +707,7 @@ body.fab-off .fab,body.fab-off .v8-fab{transform:translateY(calc(100% + 40px));o
 .e28-pl{color:var(--neon)}.e28-mi{color:#F0645A}.e28-pr{display:flex;gap:12px;align-items:center;margin-bottom:6px}.e28-pr .e28-th{width:60px;height:60px}.e28-pr b{font-size:16px}
 .e28-st{display:flex;gap:8px;align-items:center}.e28-st input{flex:1;text-align:center;font-size:26px;font-weight:800;margin:0}.e28-st .mini{width:52px;height:52px;font-size:24px}
 .e28-seg{display:flex;gap:6px}.e28-seg button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font-weight:700}.e28-seg button.on{background:var(--grad-ac);color:var(--on-ac);border-color:transparent}
-.e28-cv,.z33{border:1px solid var(--ln,#333);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}.z33 ul{margin:4px 0 8px 18px;padding:0}.z33c{display:flex;gap:8px;align-items:center;margin:10px 0}.z33c input{width:auto;margin:0}.e28-note{margin-top:8px;font-size:13.5px;background:rgba(60,255,138,.08);border:1px solid rgba(60,255,138,.25);border-radius:12px;padding:9px 12px}.e28-x{border:1px solid var(--ln,#ddd);border-radius:12px;padding:8px;margin:6px 0}.e28-x.off{opacity:.55}.e28-xc{display:flex;gap:6px;align-items:flex-start;font-size:12px;margin:0}.e28-xc input{width:auto;margin-top:2px}.e28-xp{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit}.e28-xr{color:#c0392b}.e28-xq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.e28-xq input,.e28-xq select{width:auto;margin:0;min-width:0}.e28-xq input[data-x=n],.e28-xq input[data-x=k]{width:56px}.e28-xq input[type=date]{flex:1;min-width:130px}.e28-cv b,.e28-note b{color:var(--neon)}
+.e28-cv,.z33{border:1px solid var(--ln,#333);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}.z33 ul{margin:4px 0 8px 18px;padding:0}.z33c{display:flex;gap:8px;align-items:center;margin:10px 0}.z33c input{width:auto;margin:0}.e28-note{margin-top:8px;font-size:13.5px;background:rgba(60,255,138,.08);border:1px solid rgba(60,255,138,.25);border-radius:12px;padding:9px 12px}.e28-x{border:1px solid var(--ln,#ddd);border-radius:12px;padding:8px;margin:6px 0}.e28-x.off{opacity:.55}.e28-xc{display:flex;gap:6px;align-items:flex-start;font-size:12px;margin:0}.e28-xc input{width:auto;margin-top:2px}.e28-xp{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit}.e28-xw{background:#fff4d6;color:#7a5200;border-radius:8px;padding:6px 8px;font-size:12px;margin:4px 0}.e28-xb{margin:4px 0 6px}.e28-xr{color:#c0392b}.e28-xq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.e28-xq input,.e28-xq select{width:auto;margin:0;min-width:0}.e28-xq input[data-x=n],.e28-xq input[data-x=k]{width:56px}.e28-xq input[type=date]{flex:1;min-width:130px}.e28-cv b,.e28-note b{color:var(--neon)}
 .e28-lj{display:grid;grid-template-columns:1fr 1fr;gap:7px}.e28-lj div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;font-size:12.5px}.e28-lj b{display:block;font-size:16px}.e28-lj .e28-big{grid-column:1/-1;border-left:4px solid var(--neon)}.e28-lj .e28-big b{font-size:22px}
 .e28-mv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--bd)}.e28-mv span{display:block;color:var(--mu);font-size:11.5px}.e28-mv b{flex:none}
 .e28-card{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font:inherit;text-align:left}.e28-card span{flex:1}.e28-card small{color:var(--neon);font-weight:700}
@@ -2368,23 +2368,22 @@ let NX=null;
 const UNM=u=>{u=N(String(u||'')).replace(/[^a-z]/g,'');if(/^(un|und|unid|unidade|pc|pec|peca|pç)$/.test(u)||!u)return'UN';if(/^(fd|fardo|fdo)$/.test(u))return'FD';if(/^(cx|caixa|cxa)$/.test(u))return'CX';if(/^(pct|pt|pac|pacote|pk)$/.test(u))return'PCT';if(/^(dp|display|disp)$/.test(u))return'DP';return'UN'};
 const TK=s=>N(String(s||'')).replace(/[^a-z0-9]+/g,' ').split(' ').filter(t=>t.length>1&&!/^\d+$/.test(t)&&!/^(de|da|do|com|sem|und|un|cx|fd|pct)$/.test(t));
 const nums=s=>(N(String(s||'')).match(/\d+(?:[.,]\d+)?\s*(?:ml|l|lt|g|kg)\b/g)||[]).map(x=>x.replace(/[\s,]/g,'').replace(/lt$/,'l'));
-function casa(nome,ean){ean=String(ean||'').replace(/\D/g,'');
- if(ean.length>=8){const x=items.find(p=>String(p.b||'')==ean);if(x)return{i:x.i,ok:1}}
- const a=TK(nome),na=nums(nome);if(!a.length)return null;let best=null,bs=0;
- for(const p of items){if(p.s!='a')continue;const b=TK(p.n);if(!b.length)continue;let h=0;
-  for(const t of a){if(b.some(u=>u==t||(t.length>=4&&u.length>=4&&(u.startsWith(t.slice(0,4))||t.startsWith(u.slice(0,4))))))h++}
-  let sc=(h/a.length+h/b.length)/2;const nb=nums(p.n);if(na.length&&nb.length&&!na.some(v=>nb.includes(v)))sc*=.3;
-  if(sc>bs){bs=sc;best=p}}
- return best&&bs>=(ean.length>=8?.5:.4)?{i:best.i,ok:0}:null}
+function sim(nome,p){const a=TK(nome),b=TK(p.n);if(!a.length||!b.length)return 0;let h=0;
+ for(const t of a){if(b.some(u=>u==t||(t.length>=4&&u.length>=4&&(u.startsWith(t.slice(0,4))||t.startsWith(u.slice(0,4))))))h++}
+ let sc=(h/a.length+h/b.length)/2;const na=nums(nome),nb=nums(p.n);if(na.length&&nb.length&&!na.some(v=>nb.includes(v)))sc*=.3;return sc}
+function casa(nome,ean){const E8=(Array.isArray(ean)?ean:[ean]).map(e=>String(e||'').replace(/\D/g,'')).filter(e=>e.length>=8);
+ for(const e of E8){const x=items.find(p=>String(p.b||'')==e);if(x)return sim(nome,x)<.25?{i:x.i,ok:0,cf:1}:{i:x.i,ok:1}}
+ let best=null,bs=0;for(const p of items){if(p.s!='a')continue;const sc=sim(nome,p);if(sc>bs){bs=sc;best=p}}
+ return best&&bs>=(E8.length?.5:.4)?{i:best.i,ok:0}:null}
 function lerXML(txt){const d=new DOMParser().parseFromString(txt,'text/xml');if(d.querySelector('parsererror'))throw new Error('arquivo XML inválido');
  const g=(el,t)=>{const x=el&&el.getElementsByTagName(t)[0];return x?x.textContent.trim():''},f=v=>parseFloat(String(v).replace(',','.'))||0;
  const det=[...d.getElementsByTagName('det')];if(!det.length)throw new Error('não parece um XML de NF-e (sem itens)');
  const emit=d.getElementsByTagName('emit')[0],rows=det.map(x=>{const pr=x.getElementsByTagName('prod')[0];
-  const nome=g(pr,'xProd'),e1=g(pr,'cEAN'),e2=g(pr,'cEANTrib'),ean=/^\d{8,14}$/.test(e1)?e1:(/^\d{8,14}$/.test(e2)?e2:'');
+  const nome=g(pr,'xProd'),v1=g(pr,'cEAN'),v2=g(pr,'cEANTrib'),e1=/^\d{8,14}$/.test(v1)?v1:'',e2=/^\d{8,14}$/.test(v2)?v2:'',ean=e1||e2;
   const qC=f(g(pr,'qCom')),qT=f(g(pr,'qTrib')),u=UNM(g(pr,'uCom')),uT=UNM(g(pr,'uTrib')),vP=f(g(pr,'vProd'))-f(g(pr,'vDesc'));
-  let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const m=casa(nome,ean),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
+  let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const ue=uT=='UN'&&e2?e2:(u=='UN'&&e1?e1:''),m=casa(nome,[ue,e1,e2]),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
   const n=Math.round(qC)||1,q=k?n*k:0,val=g(x,'dVal');
-  return{nome,ean,i:m?m.i:null,ok:m?m.ok:0,n:String(n),u,k:k?String(k):'',val:/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'',custo:q&&vP?Math.round(vP/q*10000)/10000:null,on:!!m}});
+  return{nome,ean,ue,cf:m&&m.cf?1:0,ub:true,i:m?m.i:null,ok:m?m.ok:0,n:String(n),u,k:k?String(k):'',val:/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'',custo:q&&vP?Math.round(vP/q*10000)/10000:null,on:!!m&&!m.cf}});
  return{src:'xml',forn:g(emit,'xFant')||g(emit,'xNome'),nota:g(d.getElementsByTagName('ide')[0],'nNF'),rows}}
 function lerFoto(txt){const L=String(txt||'').split('\n').map(s=>s.trim()).filter(s=>s.length>5),rows=[],vis=new Set(),fv=v=>parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0;
  const RX=/^(\d{3,14})\s+(.+?)\s+(?:\d{8}\s+)?\d{3}\s+(?:(\d{4})\s+)?(?:([A-ZÇ]{1,4})\s+)?(\d+,\d{2,4})\s+(\d[\d.]*,\d{2,10})\s+(\d[\d.]*,\d{2})\b/;
@@ -2407,12 +2406,14 @@ function drawX(){const h=$('sh'),R=NX.rows,sel=R.filter(r=>r.on&&r.i!=null);
   return'<div class="e28-x'+(r.on?'':' off')+'"><label class="e28-xc"><input type="checkbox" data-x="on" data-k="'+k+'"'+(r.on?' checked':'')+(p?'':' disabled')+'> <span class="mu">'+E(r.nome)+'</span></label>'+
   (r.bx?'<input data-x="bq" data-k="'+k+'" placeholder="Buscar produto do catálogo..." value="'+E(r.bq||'')+'" autocomplete="off">'+(r.bq&&r.bq.length>1?'<div class="sg e28-sg">'+items.filter(x=>x.s=='a'&&N(x.n).includes(N(r.bq))).slice(0,5).map(x=>'<div class="so" data-x="pk" data-k="'+k+'" data-i="'+x.i+'"><span>'+E(x.n)+'</span></div>').join('')+'</div>':''):
    '<button class="e28-xp" data-x="bx" data-k="'+k+'">'+(p?(r.ok?'':'⚠ ')+'<b>'+E(p.n)+'</b>':'<b class="e28-xr">Não encontrado no catálogo · tocar para escolher</b>')+'</button>')+
+  (p&&r.cf&&!r.bx?'<div class="e28-xw">O código da nota é deste produto, mas os nomes são bem diferentes. Confira se o código cadastrado está certo.</div>':'')+
+  (p&&r.ue&&String(p.b||'')!=r.ue&&!r.bx?(()=>{const o=items.find(x=>String(x.b||'')==r.ue&&x.i!=p.i);return'<label class="e28-xc e28-xb"><input type="checkbox" data-x="ub" data-k="'+k+'"'+(r.ub?' checked':'')+'> Atualizar código de barras no catálogo para '+E(r.ue)+(p.b?' (hoje: '+E(p.b)+')':'')+(o?'<br><b>Esse código está hoje em: '+E(o.n)+'</b> (será removido de lá)':'')+'</label>'})():'')+
   '<div class="e28-xq"><input data-x="n" data-k="'+k+'" inputmode="numeric" maxlength="5" value="'+E(r.n)+'"><select data-x="u" data-k="'+k+'">'+UN.map(u=>'<option'+(u==r.u?' selected':'')+'>'+u+'</option>').join('')+'</select>'+
   (r.u!='UN'?'<span>×</span><input data-x="k" data-k="'+k+'" inputmode="numeric" maxlength="4" placeholder="un" value="'+E(r.k)+'">':'')+
   '<input type="date" data-x="val" data-k="'+k+'" value="'+E(r.val)+'" aria-label="Validade"><b>'+(un?'= '+un+' un':'?')+'</b></div></div>'}).join('')+
  '<button class="btn ok" data-x="add"'+(sel.length?'':' disabled')+'>Adicionar '+sel.length+' item(ns) à entrada</button><button class="btn" data-x="cx">Cancelar</button>'}
 const NXup=e=>{const t=e.target,k=+t.dataset.k,r=NX&&NX.rows[k];if(!r||!t.dataset.x)return;const a=t.dataset.x;
- if(a=='on')r.on=t.checked;else if(a=='bq'){r.bq=t.value;const p=t.selectionStart;drawX();const z=document.querySelector('[data-x="bq"][data-k="'+k+'"]');if(z){z.focus();z.setSelectionRange(p,p)}return}
+ if(a=='on')r.on=t.checked;else if(a=='ub'){r.ub=t.checked;return}else if(a=='bq'){r.bq=t.value;const p=t.selectionStart;drawX();const z=document.querySelector('[data-x="bq"][data-k="'+k+'"]');if(z){z.focus();z.setSelectionRange(p,p)}return}
  else if(a=='n'||a=='k')r[a]=t.value.replace(/\D/g,'');else if(a=='u'){r.u=t.value;const pp=P(r.i);r.k=r.u=='UN'?'':(r.k||(pp&&pp.pun==r.u&&pp.puq?String(pp.puq):''))}else if(a=='val')r.val=t.value;
  if(a=='u'||a=='on')drawX();else{const b=t.closest('.e28-x').querySelector('.e28-xq b'),un=(r.u=='UN'?1:parseInt(r.k)||0)*(parseInt(r.n)||0);if(b)b.textContent=un?'= '+un+' un':'?'}};
 $('sh').addEventListener('change',e=>{if(sh=='e28x')NXup(e)});
@@ -2420,12 +2421,13 @@ $('sh').addEventListener('input',e=>{if(sh=='e28x'&&e.target.tagName=='INPUT'&&e
 $('sh').addEventListener('click',e=>{if(sh!='e28x'||!NX)return;const b=e.target.closest('[data-x]');if(!b||b.tagName=='INPUT'||b.tagName=='SELECT')return;const a=b.dataset.x,r=NX.rows[+b.dataset.k];
  if(a=='cx'){NX=null;sh='e28e';return sheet()}
  if(a=='bx'){r.bx=1;r.bq='';drawX();const z=document.querySelector('[data-x="bq"][data-k="'+b.dataset.k+'"]');if(z)z.focus();return}
- if(a=='pk'){r.i=+b.dataset.i;r.ok=1;r.on=true;r.bx=0;const pp=P(r.i);if(r.u!='UN'&&!r.k&&pp&&pp.pun==r.u&&pp.puq)r.k=String(pp.puq);return drawX()}
+ if(a=='pk'){r.i=+b.dataset.i;r.ok=1;r.cf=0;r.on=true;r.bx=0;const pp=P(r.i);if(r.u!='UN'&&!r.k&&pp&&pp.pun==r.u&&pp.puq)r.k=String(pp.puq);return drawX()}
  if(a=='add'){const L=NX.rows.filter(r=>r.on&&r.i!=null),bad=L.find(r=>!(parseInt(r.n)>0)||(r.u!='UN'&&!(parseInt(r.k)>0)));
   if(bad)return toast('Informe quantidade'+(bad.u!='UN'?' e unidades por '+bad.u:'')+' em: '+(P(bad.i)||{}).n);
   if(!ENT)newEnt();if(NX.forn&&!ENT.forn)ENT.forn=NX.forn.slice(0,120);if(NX.nota&&!ENT.nota)ENT.nota=NX.nota.slice(0,60);
+  let nb=0;L.forEach(r=>{const pp=P(r.i);if(pp&&r.ue&&r.ub&&String(pp.b||'')!=r.ue){items.forEach(x=>{if(x!==pp&&String(x.b||'')==r.ue)x.b=''});pp.b=r.ue;nb++}});if(nb)save();
   L.forEach(r=>{const k=r.u=='UN'?1:parseInt(r.k),n=parseInt(r.n);ENT.itens.push({i:r.i,n,u:r.u,k,q:n*k,val:r.val||'',custo:r.custo});const pp=P(r.i);if(pp&&r.u!='UN'&&!pp.puq){pp.pun=r.u;pp.puq=k;save()}});
-  sv(KE,ENT);toast('+'+L.length+' item(ns) da nota na entrada. Confira e conclua.');NX=null;sh='e28e';return sheet()}});
+  sv(KE,ENT);toast('+'+L.length+' item(ns) da nota na entrada'+(nb?', '+nb+' código(s) de barras atualizado(s) no catálogo':'')+'. Confira e conclua.');NX=null;sh='e28e';return sheet()}});
 async function impNota(f){const xml=/\.xml$/i.test(f.name)||/xml/.test(f.type),pdf=/\.pdf$/i.test(f.name)||f.type=='application/pdf';
  try{if(xml){NX=lerXML(await f.text())}else if(pdf){toast('Lendo o PDF da nota...');const buf=await f.arrayBuffer();let L=await pdfLines(buf.slice(0));
   if(L.join('').replace(/\s/g,'').length<40){toast('PDF escaneado: lendo como imagem, pode demorar');const lib=await loadPdfJs(),doc=await lib.getDocument({data:buf}).promise;await loadScr('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');L=[];
