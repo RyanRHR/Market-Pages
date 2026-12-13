@@ -2534,6 +2534,11 @@ window.E28.nx={lerXML,lerFoto,imp:impNota};
 showBtn();if(adm())loadSal();
 })();
 </script>
+<script id="mp37">/* Etapa 37: notificação de pedido abre o pedido (#ped=<id> ou mensagem do service worker) */
+(()=>{function abrirPed(id){let k=0;const go=()=>{if(typeof role=='undefined'||!role||typeof sbTok=='undefined'||!sbTok){if(++k<60)setTimeout(go,500);return}const b=document.querySelector('#bn [data-n="p"]');if(b)b.click();let n=0;const t=setInterval(()=>{const p=typeof PEDS!='undefined'&&PEDS.find(x=>x.id==id);if(p||++n>25){clearInterval(t);if(p){if(typeof sh!='undefined'&&sh)close();pd=p;sf=null;window.drawP()}else toast('Esse pedido não está mais na lista')}},300)};go()}
+if(location.hash.indexOf('#ped=')==0){const id=decodeURIComponent(location.hash.slice(5));try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}abrirPed(id)}
+try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.mp=='ped'&&e.data.id)abrirPed(e.data.id)})}catch(e){}window.MP37={abrirPed}})();
+</script>
 <script id="mp33">/* Etapa 33: zerar dados de uso (pedidos, estoque, validades) com a chave de segurança. Catálogo, lojas e usuários ficam. */
 (()=>{const $=id=>document.getElementById(id),KZ='mp-zerado';
 const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1'];

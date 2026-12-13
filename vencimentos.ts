@@ -16,7 +16,13 @@ const wd = (s: string) => new Date(dn(s) * DAY).getUTCDay();
 const fd = (s: string) => s.split('-').reverse().join('/');
 const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const SEV: Record<string, number> = { venc: 0, d0: 1, d1: 2, d2: 3 };
-type Lote = { id: string; loja_id: string; loja_nome: string; produto_n: string; validade: string; qtd: number };
+type Lote = { id: string; loja_id: string; loja_nome: string; produto_i: number; produto_n: string; validade: string; qtd: number };
+// Etapa 37: layout das notificações (título curto com cor por gravidade, ícone colorido, foto do produto, botão de ação)
+const ICO: Record<string, string> = { d2: 'venc-2dias.png', d1: 'venc-amanha.png', d0: 'venc-hoje.png', venc: 'venc-vencido.png' };
+const ACT = [{ action: 'abrir', title: 'Abrir Vencimentos' }];
+const WDc = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const fdc = (s: string) => s.slice(8, 10) + '/' + s.slice(5, 7);
+let FOTO: Record<string, string> = {};
 type Sub = { endpoint: string; sub: any; user_id: string; papel: string };
 function visitas(rot: any, loja: string, hoje: string, n = 2) { const r: string[] = []; const D = rot && rot.dias; if (!D) return r; for (let k = 0; k < 21 && r.length < n; k++) { const d = addD(hoje, k); if ((D[String(wd(d))] || []).includes(loja)) r.push(d); } return r; }
 function faixa(d: number): [string, string] | null {
@@ -26,21 +32,22 @@ function faixa(d: number): [string, string] | null {
 }
 function ret(l: Lote, rot: any, hoje: string) { const d = dn(l.validade) - dn(hoje); if (d < 0) return 'ja'; const v = visitas(rot, l.loja_id, hoje); if (!v.length) return d <= 7 ? 'sem' : ''; if (l.validade < v[0]) return 'ant'; if (!v[1] || l.validade < v[1]) return v[0] === hoje ? 'hj' : 'nv'; return ''; }
 function msg(l: Lote, f: string, d: number, rot: any, hoje: string) {
-  const dep = l.loja_id === 'dep';
-  const M = (dep ? 'DEPÓSITO' : l.loja_nome).toUpperCase();
-  const title = f === 'd2' ? '⚠️ VENCIMENTO PRÓXIMO — ' + M : f === 'd1' ? '🟠 URGENTE: VENCE AMANHÃ — ' + M : f === 'd0' ? '🔴 CRÍTICO: VENCE HOJE — ' + M : '⛔ PRODUTO VENCIDO — ' + M;
-  const q = l.qtd + (l.qtd === 1 ? ' unidade' : ' unidades');
-  const st = d > 1 ? 'Faltam ' + d + ' dias para vencer.' : d === 1 ? 'Falta 1 dia para vencer.' : d === 0 ? 'Vence hoje.' : 'Venceu há ' + (-d) + (d === -1 ? ' dia' : ' dias') + ' e ainda não foi dado baixa.';
-  let vis = '';
-  if (d >= 0 && !dep) {
+  const dep = l.loja_id === 'dep', M = dep ? 'Depósito' : l.loja_nome;
+  const title = f === 'd2' ? '🟡 Vence em 2 dias · ' + M : f === 'd1' ? '🟠 Vence amanhã · ' + M : f === 'd0' ? '🔴 Vence hoje · ' + M : '⛔ Vencido há ' + (-d) + (d === -1 ? ' dia' : ' dias') + ' · ' + M;
+  let acao = '';
+  if (dep) acao = f === 'venc' ? 'Ainda sem baixa. Verifique o lote no depósito.' : 'Verifique o lote no depósito.';
+  else if (f === 'venc') acao = 'Ainda sem baixa. Retire da prateleira.';
+  else {
     const [v1] = visitas(rot, l.loja_id, hoje, 1);
-    if (!v1) vis = ' Esta loja não tem visita programada na rotina.';
-    else if (v1 === hoje) vis = ' Retire na visita de hoje.';
-    else if (v1 > l.validade) vis = ' A próxima visita (' + WD[wd(v1)] + ', ' + fd(v1) + ') é depois do vencimento: antecipe a retirada.';
-    else vis = ' Próxima visita: ' + WD[wd(v1)] + ', ' + fd(v1) + '.';
+    if (!v1) acao = 'Loja sem visita na rotina: retire assim que possível.';
+    else if (v1 === hoje) acao = 'Retire na visita de hoje.';
+    else if (v1 > l.validade) acao = 'Próxima visita (' + WDc[wd(v1)] + ' ' + fdc(v1) + ') é depois do vencimento: antecipe.';
+    else acao = 'Retire na próxima visita: ' + WD[wd(v1)] + ', ' + fdc(v1) + '.';
   }
-  const body = 'Produto: ' + l.produto_n + '\nQuantidade: ' + q + '\nValidade: ' + fd(l.validade) + '\n\n' + st + (dep ? ' Verifique o lote no depósito.' : ' Verifique e retire o produto da prateleira.') + vis;
-  return { title, body, tag: 'venc-' + l.id, url: './#venc' };
+  const body = l.produto_n + ' · ' + l.qtd + ' un · val. ' + fdc(l.validade) + '\n' + acao;
+  const m: any = { title, body, tag: 'venc-' + l.id, url: './#venc', icon: ICO[f], act: ACT, req: f === 'd0' || f === 'venc' };
+  const ft = FOTO[String(l.produto_i)]; if (ft) m.image = ft;
+  return m;
 }
 function resumo(L: Lote[], rot: any, hoje: string, lojas: any[]) {
   const nm = (id: string) => (lojas.find((x) => x.id === id) || {}).n || id;
@@ -49,17 +56,17 @@ function resumo(L: Lote[], rot: any, hoje: string, lojas: any[]) {
   const cont = (id: string) => { const A = L.filter((l) => l.loja_id === id); const v = A.filter((l) => dn(l.validade) < dn(hoje)).length, h = A.filter((l) => l.validade === hoje).length, r = A.filter((l) => ['ja', 'hj', 'nv', 'ant'].includes(ret(l, rot, hoje))).length; return { v, h, r }; };
   let title: string;
   if (hojeL.length) {
-    title = '📋 ROTA DE HOJE (' + WD[wd(hoje)] + '): ' + hojeL.map(nm).join(', ');
-    hojeL.forEach((id) => { const c = cont(id); linhas.push(nm(id) + ': ' + (c.r ? c.r + ' lote(s) para retirar' + (c.v ? ' · ' + c.v + ' vencido(s)' : '') + (c.h ? ' · ' + c.h + ' vence(m) hoje' : '') : 'nada para retirar')); });
+    title = '📋 Rota de hoje · ' + WD[wd(hoje)] + ' (' + hojeL.length + (hojeL.length === 1 ? ' loja)' : ' lojas)');
+    hojeL.forEach((id) => { const c = cont(id); linhas.push((c.r ? (c.v || c.h ? '🔴 ' : '🟠 ') : '🟢 ') + nm(id) + ': ' + (c.r ? c.r + ' para retirar' + (c.v ? ' (' + c.v + ' vencido' + (c.v > 1 ? 's' : '') + ')' : '') + (c.h ? ' · ' + c.h + ' vence hoje' : '') : 'nada a retirar')); });
   } else {
     let k = 1, prox: string[] = []; for (; k < 8; k++) { prox = (rot && rot.dias && rot.dias[String(wd(addD(hoje, k)))]) || []; if (prox.length) break; }
-    title = '📋 HOJE SEM VISITA PROGRAMADA';
+    title = '📋 Hoje sem visita programada';
     if (prox.length) linhas.push('Próxima visita: ' + WD[wd(addD(hoje, k))] + ' (' + prox.map(nm).join(', ') + ').');
   }
   const ant = L.filter((l) => !hojeL.includes(l.loja_id) && ['ja', 'ant'].includes(ret(l, rot, hoje)));
-  if (ant.length) { const lj = [...new Set(ant.map((l) => l.loja_nome))]; linhas.push('⚠ Atenção fora da rota: ' + ant.length + ' lote(s) vencido(s) ou que vencem antes da próxima visita (' + lj.join(', ') + ').'); }
+  if (ant.length) { const lj = [...new Set(ant.map((l) => l.loja_nome))]; linhas.push('⚠️ Fora da rota: ' + ant.length + ' lote(s) vencido(s) ou que vencem antes da próxima visita (' + lj.join(', ') + ').'); }
   if (!L.length) linhas.push('Nenhum lote ativo cadastrado.');
-  return { title, body: linhas.join('\n'), tag: 'venc-resumo-' + hoje, url: './#venc' };
+  return { title, body: linhas.join('\n'), tag: 'venc-resumo-' + hoje, url: './#venc', icon: 'icon-192.png', act: ACT };
 }
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
 Deno.serve(async (req) => {
@@ -69,11 +76,12 @@ Deno.serve(async (req) => {
     let b: any = {}; try { b = await req.json(); } catch (_) { b = {}; }
     const dry = b.dry === true, teste = b.teste === true, isRes = b.resumo === true;
     const hoje = (dry || teste) && /^\d{4}-\d{2}-\d{2}$/.test(b.hoje || '') ? b.hoje : hojeSP();
-    const { data: kv } = await sb.from('kv').select('key,value').in('key', ['rotina', 'lojas']);
+    const { data: kv } = await sb.from('kv').select('key,value').in('key', ['rotina', 'lojas', 'imgmap']);
+    { const im = (kv || []).find((r: any) => r.key === 'imgmap')?.value || {}; FOTO = {}; for (const k in im) if (typeof im[k] === 'string' && /^https:/.test(im[k])) FOTO[k] = im[k]; }
     const rot = (kv || []).find((r: any) => r.key === 'rotina')?.value || null, lojas = (kv || []).find((r: any) => r.key === 'lojas')?.value || [];
     const mnow = (dry || teste) && typeof b.min === 'number' ? b.min : minSP();
     const silencio = mnow < hm(rot?.silencio?.ini, 270) || mnow >= hm(rot?.silencio?.fim, 720);
-    let q = sb.from('lotes').select('id,loja_id,loja_nome,produto_n,validade,qtd').is('baixado_em', null);
+    let q = sb.from('lotes').select('id,loja_id,loja_nome,produto_i,produto_n,validade,qtd').is('baixado_em', null);
     if (teste) q = q.like('produto_n', '[TESTE]%');
     const { data: L0, error: e1 } = await q;
     if (e1) throw e1;
@@ -130,7 +138,7 @@ Deno.serve(async (req) => {
         if (!grp.length) continue;
         const dep = grp[0].l.loja_id === 'dep';
         const msgs = grp.slice(0, MAXI).map((x) => msg(x.l, x.f, x.d, rot, hoje));
-        if (grp.length > MAXI) { const r = grp.slice(MAXI), lj = dep ? ['Depósito'] : [...new Set(r.map((x) => x.l.loja_nome))]; msgs.push({ title: '📋 MAIS ' + r.length + ' LOTE(S) PARA VERIFICAR' + (dep ? ' NO DEPÓSITO' : ''), body: (dep ? 'Local: ' : 'Mercados: ') + lj.join(', ') + '.\nAbra Vencimentos para ver todos os lotes que precisam ser retirados.', tag: dep ? 'venc-mais-dep' : 'venc-mais', url: './#venc' }); }
+        if (grp.length > MAXI) { const r = grp.slice(MAXI), lj = dep ? ['Depósito'] : [...new Set(r.map((x) => x.l.loja_nome))]; msgs.push({ title: '📋 Mais ' + r.length + ' lote(s) para verificar' + (dep ? ' no depósito' : ''), body: (dep ? 'Local: ' : 'Mercados: ') + lj.join(', ') + '.\nAbra Vencimentos para ver todos.', tag: dep ? 'venc-mais-dep' : 'venc-mais', url: './#venc', icon: 'icon-192.png', act: ACT }); }
         for (const m of msgs) await entregar(m, dep);
       }
     }
