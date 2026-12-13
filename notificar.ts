@@ -19,11 +19,11 @@ Deno.serve(async (req) => {
     let alvo, msg;
     if (status == 's' && me.papel == 'admin') { alvo = 'abast'; msg = { title: '✅ Pedido separado · ' + p.loja, body: (n - nf) + ' de ' + ni + ' prontos' + (nf ? ' · ' + nf + ' em falta' : '') + '\nJá pode retirar.' }; }
     else if (status == 'e') { alvo = 'admin'; msg = { title: '🛒 Novo pedido · ' + p.loja, body: ni + (por ? ' · enviado por ' + por : '') + '\nAguardando separação.' }; }
-    else if (status == 'd' && me.papel == 'abast') { alvo = 'admin'; msg = { title: '📦 Pedido retirado · ' + p.loja, body: ni + '\nRetirado por ' + (p.retirado_por || me.nome || 'abastecedor') + '.' }; }
+    else if (status == 'd' && me.papel == 'abast') { alvo = 'admin'; msg = { title: '📦 Pedido retirado · ' + p.loja, body: ni + '\nRetirado por ' + (p.retirado_por || me.nome || 'repositor') + '.' }; }
     else return new Response('skip', { headers: cors });
     const { data: us } = await sb.from('perfis').select('id').eq('papel', alvo);
     const { data: subs } = await sb.from('push_subs').select('endpoint,sub,user_id').in('user_id', (us || []).map((u) => u.id));
-    // Etapa 10: abastecedores em horário de silêncio -> fila (entregue às 04:30 pela rotina 'vencimentos'); falha temporária -> fila de reenvio
+    // Etapa 10: repositores em horário de silêncio -> fila (entregue às 04:30 pela rotina 'vencimentos'); falha temporária -> fila de reenvio
     let sil = false;
     if (alvo == 'abast') { const { data: kv } = await sb.from('kv').select('value').eq('key', 'rotina'); const c = kv && kv[0] && kv[0].value && kv[0].value.silencio || {}; const hm = (x, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : d; }; const pp = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach((x) => pp[x.type] = x.value); const mn = +pp.hour * 60 + +pp.minute; sil = mn < hm(c.ini, 270) || mn >= hm(c.fim, 720); }
     const pl = Object.assign({ tag: 'ped-' + id, url: './#ped=' + encodeURIComponent(id), icon: 'icon-192.png', act: [{ action: 'abrir', title: 'Abrir pedido' }] }, msg);
