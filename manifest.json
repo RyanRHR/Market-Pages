@@ -6,8 +6,13 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "lang": "pt-BR",
+  "dir": "ltr",
   "background_color": "#0B0D0C",
   "theme_color": "#0B0D0C",
   "categories": [
@@ -74,6 +79,84 @@
           "type": "image/png"
         }
       ]
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "handle_links": "preferred",
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "screenshots/celular-inicio.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Início: vencimentos, pedidos e lojas que precisam de atenção"
+    },
+    {
+      "src": "screenshots/celular-pedidos.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Pedidos de abastecimento com a etapa de cada um"
+    },
+    {
+      "src": "screenshots/celular-validade.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Validade dos lotes por loja e retiradas da rotina"
+    },
+    {
+      "src": "screenshots/computador-pedidos.png",
+      "sizes": "1920x1200",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Pedidos no computador"
+    }
+  ],
+  "share_target": {
+    "action": "./share-nf",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "nota",
+          "accept": [
+            "application/xml",
+            "text/xml",
+            ".xml",
+            "application/pdf",
+            ".pdf",
+            "image/jpeg",
+            "image/png",
+            "image/*"
+          ]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "./index.html?a=nf",
+      "accept": {
+        "application/xml": [
+          ".xml"
+        ],
+        "text/xml": [
+          ".xml"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ]
+      }
     }
   ]
 }

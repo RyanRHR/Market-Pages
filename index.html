@@ -2636,6 +2636,16 @@ function un42(b,k,it){const pv=document.getElementById('pv'),o=pv.querySelector(
  new MutationObserver(put).observe(pv,{childList:true,subtree:true});put();
  pv.addEventListener('click',e=>{const b=e.target.closest('[data-p43]');if(!b)return;e.stopPropagation();const l=document.getElementById('nl');if(window.E28&&E28.rpL&&l&&l.value)E28.rpL(l.value)},true)})();
 </script>
+<script id="mp44">
+/* Etapa 44: nota fiscal aberta pelo "Compartilhar" (share_target) ou pelo arquivo no computador (file_handlers) */
+(()=>{let A='';try{A=new URLSearchParams(location.search).get('a')||''}catch(_){}
+ const pronto=fn=>{let n=0;const t=setInterval(()=>{if(++n>240){clearInterval(t);return}if(!(typeof role!='undefined'&&role&&typeof sbTok!='undefined'&&sbTok&&window.E28&&E28.nx))return;clearInterval(t);fn()},250)};
+ const abrir=f=>pronto(()=>{if(role!='admin')return toast('Só administradores importam notas fiscais.');const b=document.querySelector('#bn [data-n="e"]');if(b)b.click();setTimeout(()=>E28.nx.imp(f),400)});
+ if(A=='nf'){try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}
+  if(window.caches)caches.open('mp-share-v1').then(async c=>{const r=await c.match('nf');if(!r)return;await c.delete('nf');const b=await r.blob(),n=decodeURIComponent(r.headers.get('x-nome')||'nota');abrir(new File([b],n,{type:b.type}))}).catch(()=>{})}
+ if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(!p||!p.files||!p.files.length)return;try{abrir(await p.files[0].getFile())}catch(_){}});
+ window.MP44={abrir}})();
+</script>
 <style id="st41">
 /* Etapa 41: polimento visual (remover este bloco + <script id="mp41"> para reverter) */
 #tt41{cursor:default}

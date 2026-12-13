@@ -1,7 +1,12 @@
-const V='mp-v35',VF='mp-fotos-v1',FOTO='/storage/v1/object/public/fotos/',MAXF=1500;
+const V='mp-v36',VF='mp-fotos-v1',VS='mp-share-v1',FOTO='/storage/v1/object/public/fotos/',MAXF=1500;
 self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!=VF).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!=VF&&x!=VS).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let nPut=0;
+/* Etapa 44: nota fiscal recebida pelo "Compartilhar" do celular (share_target) */
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='POST'||!/\/share-nf$/.test(new URL(r.url).pathname))return;
+e.respondWith((async()=>{try{const fd=await r.formData(),f=(fd.getAll('nota')||[]).find(x=>x&&typeof x=='object'&&x.size);
+ if(f){const c=await caches.open(VS);await c.put('nf',new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-nome':encodeURIComponent(f.name||'nota')}}))}}catch(_){}
+ return Response.redirect('./index.html?a=nf',303)})())});
 async function foto(r){const c=await caches.open(VF),hit=await c.match(r.url);if(hit)return hit;
  const res=await fetch(r.url,{mode:'cors',credentials:'omit'});if(res.ok){await c.put(r.url,res.clone());if(++nPut%50==0)c.keys().then(k=>{if(k.length>MAXF)k.slice(0,k.length-MAXF).forEach(x=>c.delete(x))})}return res}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;
