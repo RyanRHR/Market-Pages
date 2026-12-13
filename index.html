@@ -2298,7 +2298,7 @@ function openEnt(){if(!ENT)newEnt();sh='e28e';sheet()}
 function openQ(i){const p=P(i);if(!p)return toast('Produto não encontrado');EQ={i,n:'1',u:p.pun||'UN',k:p.pun&&p.puq?String(p.puq):'',val:'',custo:''};sh='e28q';sheet()}
 function openP(i){MV={i,rows:null};sh='e28p';sheet();loadMv(i)}
 async function loadMv(i){try{const r=await(await sbF('estoque_mov?select=*&produto_i=eq.'+i+'&order=criado_em.desc&limit=30')).json();if(MV&&MV.i==i){MV.rows=r;if(sh=='e28p')sheet()}}catch(e){if(MV&&MV.i==i){MV.err=e.message;if(sh=='e28p')sheet()}}}
-window.E28={chk:chk28,scan(code){code=String(code||'').replace(/\D/g,'');const x=items.find(v=>v.b&&String(v.b)==code);
+window.E28={chk:chk28,rpL(l){if(!l)return;LOC=l;openRp()},scan(code){code=String(code||'').replace(/\D/g,'');const x=items.find(v=>v.b&&String(v.b)==code);
   if(bcEst=='c'){bcEst=null;stopCam();if(!x)toast('Código '+code+' não está no catálogo. Busque pelo nome.');else addCt(x.i);sh='e36c';return sheet()}
   if(bcEst=='f'){bcEst=null;if(!x){toast('Código '+code+' não cadastrado');sh=null;sheet();return}stopCam();return openP(x.i)}
   bcEst=null;stopCam();if(!x){toast('Código '+code+' não está no catálogo. Busque pelo nome.');sh='e28e';return sheet()}openQ(x.i)},
@@ -2411,15 +2411,19 @@ function drawHs(){const h=$('sh');h.innerHTML='<div class="grab"></div><h2>'+(HS
   (D.length?D.map(x=>'<div class="i"><span>'+E(nmP(x.i))+'</span><span>'+x.antes+' → '+x.contado+' <b class="'+(x.dif<0?'e36n':'e36p')+'">'+(x.dif>0?'+':'')+x.dif+'</b></span></div>').join(''):'<div class="i mu">Tudo conferiu com o sistema.</div>')+'</div>'}).join(''))+
  (HS.um&&LOC!='dep'&&abaixo(LOC).length?'<button class="btn pri" data-e36="rp">Ver reposição sugerida ('+abaixo(LOC).length+')</button>':'')+'<button class="btn" data-e36="x">Fechar</button>'}
 /* reposição */
-function openRp(){RP={q:{},off:{}};sh='e36r';sheet();loadPar()}
-function rpRows(){return abaixo(LOC).map(i=>{const p=PAR[LOC][i],s=sal(i,LOC);return{i,s,mn:p[0],mx:p[1],sug:Math.max(0,p[1]-s)}}).filter(r=>r.sug>0).sort((a,b)=>nmP(a.i).localeCompare(nmP(b.i),'pt'))}
-function drawRp(){const h=$('sh'),R=rpRows(),nP=Object.keys(PAR[LOC]||{}).length,on=R.filter(r=>!RP.off[r.i]&&(RP.q[r.i]??r.sug)>0);
- h.innerHTML='<div class="grab"></div><h2>Reposição · '+E(lojaN(LOC))+'</h2>'+
- (!nP?'<div class="empty">Nenhum produto com mínimo e máximo definidos nesta loja.<br>Defina para o app sugerir o que repor.</div>':
-  '<p class="mu">Produtos abaixo do mínimo, com a quantidade para chegar ao máximo. O pedido é montado em fardos/caixas quando o produto tem embalagem cadastrada.</p>'+
-  (R.length?R.map(r=>{const q=RP.q[r.i]??r.sug,o=!RP.off[r.i];return'<div class="e36-r'+(o?'':' off')+'"><label class="e36-ck"><input type="checkbox" data-e36="on" data-i="'+r.i+'"'+(o?' checked':'')+'></label><span class="n"><b>'+E(nmP(r.i))+'</b><span>Tem '+r.s+' · mín '+r.mn+' · máx '+r.mx+' · depósito '+sal(r.i,'dep')+'</span><span class="d">'+E(unTx(r.i,+q||0))+'</span></span><input data-e36="rq" data-i="'+r.i+'" inputmode="numeric" maxlength="5" value="'+E(String(q))+'" aria-label="Quantidade a repor"></div>'}).join(''):'<div class="empty">Tudo acima do mínimo. Nada para repor.</div>'))+
- (R.length?'<button class="btn pri" data-e36="ped"'+(on.length&&!busy?'':' disabled')+'>Criar pedido ('+on.length+' produto'+(on.length==1?'':'s')+')</button>':'')+
- '<button class="btn" data-e36="mm">Definir mínimo e máximo</button><button class="btn" data-e36="x">Fechar</button>'}
+function openRp(){RP={q:{},off:{},ap:null};sh='e36r';sheet();loadPar();loadSal().then(()=>{if(sh=='e36r'&&RP)drawRp()});apLoad()}
+/* Etapa 43: o que costuma ir para a loja (aprendido com os pedidos separados e as contagens) */
+async function apLoad(){const l=LOC;try{const r=await sbF('rpc/sugestao_reposicao',{method:'POST',body:JSON.stringify({p_loja:l})}),j=await r.json();if(!r.ok)throw new Error((j&&j.message)||r.status);if(RP&&LOC==l)RP.ap=j}catch(e){if(RP&&LOC==l)RP.ap={err:e.message||'erro',itens:[],pedidos:0}}if(sh=='e36r'&&RP)drawRp()}
+const apTx=a=>'Costuma ir '+String(a.media).replace('.',',')+' un · em '+a.k+' de '+a.n+' pedido'+(a.n==1?'':'s')+(a.contado?' · tem '+a.saldo+' na loja':'')+(a.semana?' · sai ~'+a.semana+'/semana':'');
+function rpRows(){const mp=PAR[LOC]||{},man=abaixo(LOC).map(i=>{const p=PAR[LOC][i],s=sal(i,LOC);return{i,s,mn:p[0],mx:p[1],sug:Math.max(0,p[1]-s)}}).filter(r=>r.sug>0).sort((a,b)=>nmP(a.i).localeCompare(nmP(b.i),'pt'));const ap=((RP&&RP.ap&&RP.ap.itens)||[]).filter(x=>!mp[x.i]&&P(x.i)&&x.sug>0).map(x=>({i:x.i,s:x.saldo,sug:x.sug,ap:x}));return man.concat(ap)}
+function drawRp(){const h=$('sh'),R=rpRows(),nP=Object.keys(PAR[LOC]||{}).length,on=R.filter(r=>!RP.off[r.i]&&(RP.q[r.i]??r.sug)>0),ad=adm(),ap=RP.ap,nAp=R.filter(r=>r.ap).length,nMan=R.length-nAp;
+ const row=r=>{const q=RP.q[r.i]??r.sug,o=!RP.off[r.i];return'<div class="e36-r'+(o?'':' off')+'"><label class="e36-ck"><input type="checkbox" data-e36="on" data-i="'+r.i+'"'+(o?' checked':'')+'></label><span class="n"><b>'+E(nmP(r.i))+'</b><span>'+(r.ap?E(apTx(r.ap)):'Tem '+r.s+' · mín '+r.mn+' · máx '+r.mx+(ad?' · depósito '+sal(r.i,'dep'):''))+'</span><span class="d">'+E(unTx(r.i,+q||0))+'</span></span><input data-e36="rq" data-i="'+r.i+'" inputmode="numeric" maxlength="5" value="'+E(String(q))+'" aria-label="Quantidade a repor"></div>'};
+ h.innerHTML='<div class="grab"></div><h2>'+(ad?'Reposição':'Pedido sugerido')+' · '+E(lojaN(LOC))+'</h2>'+
+ (nMan?'<div class="mm-sep">Abaixo do mínimo</div>'+R.filter(r=>!r.ap).map(row).join(''):'')+
+ (nAp?'<div class="mm-sep">Pelo histórico de pedidos</div><p class="mu" style="margin:2px 0 8px;font-size:12.5px">O app aprende com os pedidos separados desta loja'+(ad?' e com as contagens':'')+'. Ajuste a quantidade se precisar.</p>'+R.filter(r=>r.ap).map(row).join(''):'')+
+ (!R.length?'<div class="empty">'+(ap==null?'Carregando o histórico…':ap.err?'Não foi possível carregar o histórico ('+E(ap.err)+').':(nP?'Tudo acima do mínimo. ':'')+'Ainda não há histórico suficiente desta loja.<br>O app aprende com os pedidos separados'+(ad?' e com as contagens':'')+'; depois de alguns pedidos ele já sugere o que mandar.')+'</div>':'')+
+ (R.length?'<p class="mu" style="font-size:12px">O pedido é montado em fardos/caixas quando o produto tem embalagem cadastrada.</p><button class="btn pri" data-e36="ped"'+(on.length&&!busy?'':' disabled')+'>Criar pedido ('+on.length+' produto'+(on.length==1?'':'s')+')</button>':'')+
+ (ad?'<button class="btn" data-e36="mm">Definir mínimo e máximo</button>':'')+'<button class="btn" data-e36="x">Fechar</button>'}
 async function criaPed(){const R=rpRows().filter(r=>!RP.off[r.i]),lj=LJ28().find(l=>l.id==LOC);if(!lj||busy)return;const it=[];
  R.forEach(r=>{const u=parseInt(RP.q[r.i]??r.sug)||0,p=P(r.i);if(!p||u<=0)return;const b={n:p.n,s:'',por:nm||'sem nome',pu:uid||undefined,cat:p.c};
   if(p.pun&&p.puq>1&&u>=p.puq){const k=Math.floor(u/p.puq),re=u%p.puq;it.push(Object.assign({},b,{q:k,un:p.pun,uq:p.puq}));if(re)it.push(Object.assign({},b,{q:re}))}else it.push(Object.assign({},b,{q:u}))});
@@ -2615,6 +2619,8 @@ window.MP33={chk,limpar};
 .cgn42 input{width:100%;max-width:64px;height:40px;padding:0 4px;text-align:center;font:inherit;font-weight:800;font-size:16px!important;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);outline:none}
 .cgn42 input:focus{border-color:var(--neon)}
 .cgn42 small{font-size:10px;font-weight:700;color:var(--mu);line-height:1.2;margin-top:1px}
+.p43{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;min-height:40px;border-radius:12px;border:1px dashed var(--bd-in);background:none;color:var(--ac2);font:inherit;font-size:13.5px;font-weight:700}
+.p43:active{transform:scale(.98)}
 </style>
 <script id="mp42">
 function un42(b,k,it){const pv=document.getElementById('pv'),o=pv.querySelector('.un42');if(o){o.remove();if(o.dataset.k==k)return}
@@ -2624,6 +2630,11 @@ function un42(b,k,it){const pv=document.getElementById('pv'),o=pv.querySelector(
  d.style.left=Math.max(4,Math.min(r.right-p.left-w,p.width-w-4))+'px';const nb=document.getElementById('bn'),lim=innerHeight-((nb&&nb.offsetHeight)||80)-8,h=d.offsetHeight;d.style.top=((r.bottom+6+h>lim?r.top-h-6:r.bottom+6)-p.top)+'px';
  const fora=e=>{if(!d.isConnected||!e.target.closest('.un42')&&e.target!==b){d.remove();document.removeEventListener('pointerdown',fora,true)}};
  setTimeout(()=>document.addEventListener('pointerdown',fora,true),0)}
+/* Etapa 43: "Pedido sugerido" no card Novo pedido (admin e repositor) */
+(()=>{const pv=document.getElementById('pv');if(!pv)return;
+ const put=()=>{const c=pv.querySelector('.p5-new');if(!c||c.querySelector('[data-p43]')||!role)return;const b=document.createElement('button');b.type='button';b.className='p43';b.dataset.p43='1';b.innerHTML='<span aria-hidden="true">✨</span> Pedido sugerido pelo histórico';c.append(b)};
+ new MutationObserver(put).observe(pv,{childList:true,subtree:true});put();
+ pv.addEventListener('click',e=>{const b=e.target.closest('[data-p43]');if(!b)return;e.stopPropagation();const l=document.getElementById('nl');if(window.E28&&E28.rpL&&l&&l.value)E28.rpL(l.value)},true)})();
 </script>
 <style id="st41">
 /* Etapa 41: polimento visual (remover este bloco + <script id="mp41"> para reverter) */
