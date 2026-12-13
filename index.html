@@ -2539,6 +2539,22 @@ showBtn();if(adm())loadSal();
 if(location.hash.indexOf('#ped=')==0){const id=decodeURIComponent(location.hash.slice(5));try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}abrirPed(id)}
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.mp=='ped'&&e.data.id)abrirPed(e.data.id)})}catch(e){}window.MP37={abrirPed}})();
 </script>
+<script id="mp38">/* Etapa 38: link de redefinição de senha (e-mail do Supabase) abre a tela "Criar nova senha" */
+(()=>{const h=location.hash||'';if(h.indexOf('type=recovery')<0&&h.indexOf('error_description')<0)return;
+const q=new URLSearchParams(h.slice(1)),tk=q.get('access_token'),er=q.get('error_description');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+const o=document.createElement('div');o.id='rs38';o.innerHTML='<form class="rs38"><h2>Criar nova senha</h2>'+(tk?'<p class="mu">Digite a nova senha duas vezes. Use pelo menos 6 caracteres.</p><input id="rs38a" type="password" autocomplete="new-password" placeholder="Nova senha" minlength="6" required><input id="rs38b" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="6" required><label class="rs38v"><input type="checkbox" id="rs38v"> Mostrar senha</label><p id="rs38m" class="mu"></p><button class="btn pri" type="submit">Salvar nova senha</button>':'<p class="mu">Este link não vale mais ('+String(er||'link inválido').replace(/[<>&]/g,'')+'). Peça um novo e-mail de redefinição.</p>')+'<button class="btn" type="button" id="rs38x">Voltar para o login</button></form>';
+const st=document.createElement('style');st.textContent='html body>#rs38#rs38{display:flex!important}#rs38{position:fixed;inset:0;z-index:2147483600;background:var(--bg,#0b0f0d);align-items:center;justify-content:center;padding:20px}.rs38{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}.rs38 input[type=password],.rs38 input[type=text]{width:100%}.rs38v{display:flex;gap:8px;align-items:center;font-size:14px}.rs38v input{width:auto}';
+const add=()=>{document.head.appendChild(st);document.body.appendChild(o);const f=o.querySelector('form'),m=o.querySelector('#rs38m'),x=o.querySelector('#rs38x');x.onclick=()=>location.replace(location.pathname);
+ const v=o.querySelector('#rs38v');if(v)v.onchange=()=>o.querySelectorAll('#rs38a,#rs38b').forEach(i=>i.type=v.checked?'text':'password');
+ f.onsubmit=async e=>{e.preventDefault();if(!tk)return;const a=o.querySelector('#rs38a').value,b=o.querySelector('#rs38b').value;if(a.length<6){m.textContent='A senha precisa ter pelo menos 6 caracteres.';return}if(a!==b){m.textContent='As duas senhas não são iguais.';return}
+  const bt=f.querySelector('[type=submit]');bt.disabled=true;m.textContent='Salvando...';
+  try{const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({password:a})});const j=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('erro '+r.status));
+   try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk}})}catch(_){}
+   f.innerHTML='<h2>Senha alterada</h2><p class="mu">Pronto. Agora entre com o seu e-mail e a nova senha.</p><button class="btn pri" type="button" onclick="location.replace(location.pathname)">Ir para o login</button>'}
+  catch(err){bt.disabled=false;m.textContent='Não foi possível salvar: '+err.message+(/same|different/i.test(err.message)?' (a nova senha precisa ser diferente da atual)':'')}}};
+if(document.body)add();else document.addEventListener('DOMContentLoaded',add)})();
+</script>
 <script id="mp33">/* Etapa 33: zerar dados de uso (pedidos, estoque, validades) com a chave de segurança. Catálogo, lojas e usuários ficam. */
 (()=>{const $=id=>document.getElementById(id),KZ='mp-zerado';
 const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1'];
