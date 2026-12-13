@@ -1,7 +1,7 @@
 {
   "name": "Market Pages",
   "short_name": "Market Pages",
-  "description": "Aplicativo de catálogo e controle interno de mercado de condomínio. Hoje gerencia o catálogo de produtos (em linha/fora de linha, categorias, fotos). Evolução planejada: controle de vencimento de mercadorias, controle de abastecimento, lista de abastecimento e outras rotinas de controle interno.",
+  "description": "Controle interno de mercados de condomínio: catálogo com fotos e código de barras, pedidos de abastecimento por loja com separação e pedido sugerido, estoque do depósito e das lojas com nota fiscal, contagem e reposição, validade dos lotes com alertas e rotina de visitas.",
   "id": "/",
   "start_url": "./index.html",
   "scope": "./",
