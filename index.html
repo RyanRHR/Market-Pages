@@ -1196,7 +1196,7 @@ function pick(i){const it=items.find(x=>x.i==i);if(!it||!pd||pd.status=='d')retu
 let cgC='',cgQ='',cgN=48;
 const cgFind=it=>{const sp=isSp();return pd&&pd.itens.find(x=>x.n==it.n&&x.s!='f'&&(sp||meu(x)))};
 const cgList=()=>{const t=N(cgQ).split(/\s+/).filter(Boolean);return items.filter(x=>x.s=='a'&&(!cgC||x.c==cgC)&&t.every(w=>N(x.n).includes(w))).sort(cmp)};
-const cgCard=x=>{const q=(cgFind(x)||{}).q||0;return `<div class="cgc${q?' in':''}" data-cg="${x.i}"><div class="ph">${pic(x.i,x.c)}</div><div class="nm">${E(x.n)}</div><div class="cgq">${q?`<button data-g="dec" data-i="${x.i}" aria-label="Diminuir">−</button><span>${q}</span><button data-g="inc" data-i="${x.i}" aria-label="Aumentar">+</button>`:`<button class="add" data-g="inc" data-i="${x.i}">Adicionar</button>`}</div></div>`};
+const cgCard=x=>{const q=(cgFind(x)||{}).q||0;return `<div class="cgc${q?' in':''}" data-cg="${x.i}"><div class="ph">${pic(x.i,x.c)}</div><div class="nm">${E(x.n)}</div><div class="cgq">${q?`<button data-g="dec" data-i="${x.i}" aria-label="Diminuir">−</button><label class="cgn42"><input data-cgi="${x.i}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="${q}" aria-label="Quantidade (digite para pôr em unidades)" enterkeyhint="done"><small>${E(((cgFind(x)||{}).un||'UN'))}</small></label><button data-g="inc" data-i="${x.i}" aria-label="Aumentar">+</button>`:`<button class="add" data-g="inc" data-i="${x.i}">Adicionar</button>`}</div></div>`};
 const cgCnt=()=>{const e=$('cgn');if(e&&pd)e.textContent='Concluir · '+pd.itens.length+' item(ns) no pedido'};
 function cgChips(){const cs=CATS.filter(c=>items.some(x=>x.s=='a'&&x.c==c));$('cgch').innerHTML=['',...cs].map(c=>`<button data-g="cat" data-c="${E(c)}" class="${cgC==c?'on':''}">${c?E(c):'Todas'}</button>`).join('')}
 function cgGrid(){const L=cgList();$('cggrid').innerHTML=L.slice(0,cgN).map(cgCard).join('')+(L.length>cgN?`<button class="btn" data-g="more" style="grid-column:1/-1">Mostrar mais (${L.length-cgN})</button>`:'')||'<div class="empty" style="grid-column:1/-1">Nada encontrado.</div>';cgCnt()}
@@ -1210,6 +1210,15 @@ if(g=='cat'){cgC=b.dataset.c;cgN=48;cgChips();return cgGrid()}
 if(g=='more'){cgN+=48;return cgGrid()}
 if(g=='inc'){pick(i);cgUp(i)}else if(g=='dec')cgDec(i)};
 $('cg').oninput=e=>{if(e.target.id=='cgq'){cgQ=e.target.value;cgN=48;cgGrid()}};
+/* Etapa 42: digitar a quantidade no catálogo (entra em unidades) */
+$('cg').addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.cgi&&t.value){t.placeholder=t.value;t.value=''}});
+$('cg').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.cgi&&t.value===''&&t.placeholder)t.value=t.placeholder});
+$('cg').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.cgi)e.target.blur()});
+$('cg').addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.cgi)return;const i=+t.dataset.cgi,it=items.find(x=>x.i==i);if(!it||!pd||pd.status=='d')return;
+ if(String(t.value).trim()===''){t.value=t.placeholder||'';return} const v=parseInt(String(t.value).replace(/\D/g,''),10);let c=cgFind(it);
+ if(!v){if(!c)return cgUp(i);if(isSp()&&c.ad==null){toast('Item pedido: use Falta na separação');return cgUp(i)}const bak=JSON.stringify(pd);pd.itens.splice(pd.itens.indexOf(c),1);savP(pd,bak);return cgUp(i)}
+ if(!c){pick(i);c=cgFind(it);if(!c)return cgUp(i)}
+ const bak=JSON.stringify(pd);if(!(isSp()&&c.ad==null)&&c.un&&c.un!='UN'){delete c.un;delete c.uq}chq(c,v-c.q);savP(pd,bak);cgUp(i)});
 async function enviar(d){const sid=d.id.split('|').slice(0,2).join('|');let t=null,bak='';
 try{t=(await(await sbF('pedidos?select=*&loja=eq.'+encodeURIComponent(d.loja)+'&dia=eq.'+d.dia+'&status=eq.e&order=updated_at.desc&limit=10')).json()).find(r=>!r.itens.some(i=>i.s))||null;if(t)t._b=t.updated_at}catch(e){return toast('Erro ao enviar ('+(e&&e.message||e)+')')}
 if(t){bak=JSON.stringify(t);d.itens.forEach(x=>{const y=t.itens.find(z=>z.n==x.n&&(z.un||'')==(x.un||'')&&(z.pu&&x.pu?z.pu==x.pu:z.por==x.por)&&!z.s);if(y){y.q+=x.q;if(y.oq!=null)y.oq+=x.q}else t.itens.push(x)});if(t.status!='e'){t.status='e';t.retirado_por=null}}
@@ -1232,7 +1241,7 @@ if(a=='dl'){const l=LOJ.find(x=>x.id==b.dataset.id);return ask({t:'Apagar loja?'
 if(a=='dp'){const id=pd.id;return ask({t:'Apagar pedido?',m:'Apagar o pedido de <b>'+E(pd.loja)+'</b> do histórico? Não dá para desfazer.',ok:'Apagar',d:1,fn:()=>{sbF('pedidos?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=representation'}}).then(r=>r.json()).then(j=>{if(!j.length)return toast('Não apagou: pedido em separação só apaga com a chave de acesso');PEDS=PEDS.filter(x=>x.id!=id);pd=null;drawP()}).catch(e=>toast('Erro ao apagar ('+(e&&e.message||e)+')'));close()}})}
 if(a=='cg')return cgOpen();if(a=='pick')return pick(+b.dataset.i);if(a=='nos'){sf=null;return drawP()}
 if(!pd||pd.status=='d')return;const bak=JSON.stringify(pd),it=pd.itens[k],pv0=pd.status;if(a=='go'&&pd.status=='r'&&b.dataset.n=='e')return pd.itens.length?enviar(pd):toast('Pedido vazio');if((a=='m'||a=='a'||a=='x'||a=='qty'||a=='un')&&role!='admin'&&pd.status!='r'&&(!it||!meu(it)))return;
-if(a=='qty'){if(!it)return;return ask({t:'Quantidade',m:E(it.n),x:'<input id="qv" type="number" inputmode="numeric" min="1" value="'+it.q+'">',ok:'OK',fn:()=>{const v=parseInt($('qv').value);close();if(!v||v<1)return toast('Quantidade inválida');chq(it,v-it.q);savP(pd,bak)}})}if(a=='un'){if(!it)return;const L=UN27.map(u=>u[0]),nx=L[(L.indexOf(it.un||'')+1)%L.length];if(nx){it.un=nx;const pr=items.find(z=>z.n==it.n);if(pr&&pr.pun==nx&&pr.puq)it.uq=pr.puq;else delete it.uq}else{delete it.un;delete it.uq}}else if(a=='m'||a=='a')chq(it,a=='a'?1:-1);else if(a=='x'){pd.itens.splice(k,1);sf=null}
+if(a=='qty'){if(!it)return;return ask({t:'Quantidade',m:E(it.n),x:'<input id="qv" type="number" inputmode="numeric" min="1" value="'+it.q+'">',ok:'OK',fn:()=>{const v=parseInt($('qv').value);close();if(!v||v<1)return toast('Quantidade inválida');chq(it,v-it.q);savP(pd,bak)}})}if(a=='un'){if(!it)return;if(b.dataset.u==null)return un42(b,k,it);const nx=b.dataset.u;document.querySelectorAll('.un42').forEach(e=>e.remove());if(nx==(it.un||''))return;if(nx){it.un=nx;const pr=items.find(z=>z.n==it.n);if(pr&&pr.pun==nx&&pr.puq)it.uq=pr.puq;else delete it.uq}else{delete it.un;delete it.uq}}else if(a=='m'||a=='a')chq(it,a=='a'?1:-1);else if(a=='x'){pd.itens.splice(k,1);sf=null}
 else if(a=='rm'){if(it.r)it.r.q=Math.max(1,it.r.q-1)}else if(a=='ra'){if(it.r)it.r.q++}else if(a=='uf'){if(it){it.s='';delete it.r}}else if(a=='ok'){if(it.s=='ok')it.s='';else{it.s='ok';delete it.r}}else if(a=='f'){if(it.s!='f'){it.s='f';delete it.r}sf=k;pq=''}
 else if(a=='go'){const n=b.dataset.n;if(n=='s'&&pd.itens.some(x=>!x.s))return toast('Marque OK ou Falta em todos os itens');if(n=='s'&&role=='admin'&&window.E28&&!E28.ok){const p0=pd;E28.chk(p0).then(L=>{const go=()=>{E28.ok=1;const g=document.querySelector('[data-p="go"][data-n="s"]');if(g)g.click();E28.ok=0};if(!L.length)return go();const s0=sh;ask({t:'Depósito sem saldo suficiente',m:'Registrado no depósito é menos do que vai sair:<br><br>'+L.map(E).join('<br>')+'<br><br>Se a mercadoria existe, faltou lançar a entrada. Concluir mesmo assim deixa o depósito negativo até você corrigir.',ok:'Concluir mesmo assim',fn:()=>{sh=s0;sheet();setTimeout(go,50)}})});return}if(n=='e'&&!pd.itens.length)return toast('Pedido vazio');if(n=='s')pd.separado_por=nm;if(n=='d')pd.retirado_por=nm;if(n=='e'&&pd.status=='s'){pd.separado_por=null;pd.retirado_por=null}pd.status=n;sf=null}
 const id=pd.id,st=pd.status,g=a=='go'&&(st!='e'||pv0=='r'),al=a=='go'&&st=='s'?pd.itens.filter(x=>dfT(x)||x.s=='f').length:0;savP(pd,bak).then(ok=>{if(ok&&a=='go'){pd=null;sf=null;drawP()}if(ok&&g)notif(id,st,al)})};
@@ -2595,6 +2604,27 @@ window.MP33={chk,limpar};
 })();
 </script>
 
+<style id="st42">
+/* Etapa 42: escolher a unidade do pedido em um toque */
+.un42{position:absolute;z-index:40;display:flex;gap:4px;padding:5px;border-radius:14px;background:var(--card);border:1px solid var(--bd-in);box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.un42 button{min-width:46px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid transparent;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.un42 button small{font-size:9.5px;font-weight:600;color:var(--mu)}
+.un42 button.on{background:var(--grad-ac);color:var(--on-ac)}.un42 button.on small{color:var(--on-ac)}
+.un42 button.pr:not(.on){border-color:var(--bd-in)}
+.cgn42{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+.cgn42 input{width:100%;max-width:64px;height:40px;padding:0 4px;text-align:center;font:inherit;font-weight:800;font-size:16px!important;border-radius:12px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);outline:none}
+.cgn42 input:focus{border-color:var(--neon)}
+.cgn42 small{font-size:10px;font-weight:700;color:var(--mu);line-height:1.2;margin-top:1px}
+</style>
+<script id="mp42">
+function un42(b,k,it){const pv=document.getElementById('pv'),o=pv.querySelector('.un42');if(o){o.remove();if(o.dataset.k==k)return}
+ const pr=items.find(z=>z.n==it.n),cur=it.un||'',d=document.createElement('div');d.className='un42';d.dataset.k=k;d.setAttribute('role','menu');
+ d.innerHTML=UN27.map(u=>{const v=u[0],t=v||'UN',q=pr&&pr.pun==v&&pr.puq?pr.puq+' un':u[1].split('· ')[1];return '<button data-p="un" data-k="'+k+'" data-u="'+v+'" class="'+(v==cur?'on':'')+(pr&&pr.pun&&pr.pun==v?' pr':'')+'" role="menuitem"><span>'+t+'</span><small>'+E(q)+'</small></button>'}).join('');
+ pv.append(d);const r=b.getBoundingClientRect(),p=pv.getBoundingClientRect(),w=d.offsetWidth;
+ d.style.left=Math.max(4,Math.min(r.right-p.left-w,p.width-w-4))+'px';const nb=document.getElementById('bn'),lim=innerHeight-((nb&&nb.offsetHeight)||80)-8,h=d.offsetHeight;d.style.top=((r.bottom+6+h>lim?r.top-h-6:r.bottom+6)-p.top)+'px';
+ const fora=e=>{if(!d.isConnected||!e.target.closest('.un42')&&e.target!==b){d.remove();document.removeEventListener('pointerdown',fora,true)}};
+ setTimeout(()=>document.addEventListener('pointerdown',fora,true),0)}
+</script>
 <style id="st41">
 /* Etapa 41: polimento visual (remover este bloco + <script id="mp41"> para reverter) */
 #tt41{cursor:default}
@@ -2628,7 +2658,7 @@ html[data-tema="escuro"] #vv :is(input,select){background:rgba(10,12,11,.82)}
 .d6-grid.d6-g3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .d6-grid .d6-k{min-height:0;padding:10px 10px;border-left-width:3px;border-radius:14px}
 .d6-grid .d6-k b{font-size:22px}.d6-grid .d6-k span{font-size:12px;line-height:1.2}
-@media(max-width:560px){.d6-grid .d6-k small{display:none}}
+.d6-grid .d6-k small{font-size:10.5px;line-height:1.2}
 /* lista vazia neutra (não parece erro) */
 #v8h .p5-fe.p5-err,.p5-fe.e41v{background:none;border:1px dashed var(--bd-in);color:var(--mu);font-size:13px}
 /* Validade: rotina e alertas em linha discreta */
