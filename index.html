@@ -2580,7 +2580,7 @@ document.getElementById('sh').addEventListener('click',e=>{if(!e.target.closest(
 </script>
 <script id="mp33">/* Etapa 33: zerar dados de uso (pedidos, estoque, validades) com a chave de segurança. Catálogo, lojas e usuários ficam. */
 (()=>{const $=id=>document.getElementById(id),KZ='mp-zerado';
-const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1','mp36-ct-v1'];
+const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1','mp36-ct-v1','mp36-par-v1','mp8-rot-v1'];
 function limpar(fila){CACHES.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});if(fila)try{Object.keys(localStorage).filter(k=>/^mp8-(fila|err)-v1:/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 let ckT=0;async function chk(){if(typeof sbTok=='undefined'||!sbTok||Date.now()-ckT<60000)return;ckT=Date.now();
  try{const k=await(await sbF('kv?select=value&key=eq.zerado_em')).json(),v=k[0]&&k[0].value;if(!v)return;const L=localStorage.getItem(KZ);if(L==v)return;
@@ -2588,7 +2588,7 @@ let ckT=0;async function chk(){if(typeof sbTok=='undefined'||!sbTok||Date.now()-
 setTimeout(chk,4000);setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 let Z={k:'',ok:false,busy:false};
 function drawZ(){const h=$('sh');h.innerHTML='<div class="grab"></div><h2>Zerar dados de uso</h2><p class="mu">Deixa o app como se nunca tivesse sido usado. <b>Não dá para desfazer pelo app.</b></p>'+
- '<div class="z33"><b>Será apagado</b><ul><li>Pedidos e separações (inclusive o histórico)</li><li>Estoque: entradas, transferências e ajustes</li><li>Lotes de validade, vencidos e alertas</li></ul><b>Fica como está</b><ul><li>Catálogo, fotos, categorias e códigos de barras</li><li>Lojas, rotina de visitas e usuários</li></ul></div>'+
+ '<div class="z33"><b>Será apagado</b><ul><li>Pedidos e separações (inclusive o histórico e o que o app aprendeu para sugerir pedidos)</li><li>Estoque: entradas, transferências, ajustes, contagens e mínimo/máximo</li><li>Lotes de validade, vencidos e alertas</li><li>Rotina de visitas</li></ul><b>Fica como está</b><ul><li>Catálogo, fotos, categorias e códigos de barras</li><li>Lojas e usuários</li></ul></div>'+
  '<label>Chave de segurança</label><input id="z33k" type="password" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" value="'+E(Z.k)+'">'+
  '<label class="z33c"><input type="checkbox" id="z33c"'+(Z.ok?' checked':'')+'> Entendo que tudo isso será apagado</label>'+
  '<button class="btn tr" data-z="go"'+(Z.busy?' disabled':'')+'>'+(Z.busy?'Apagando...':'Zerar agora')+'</button><button class="btn" data-z="x">Cancelar</button>'}
