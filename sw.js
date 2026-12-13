@@ -1,11 +1,11 @@
-const V='mp-v27',VF='mp-fotos-v1',FOTO='/storage/v1/object/public/fotos/',MAXF=1500;
+const V='mp-v29',VF='mp-fotos-v1',FOTO='/storage/v1/object/public/fotos/',MAXF=1500;
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!=VF).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let nPut=0;
 async function foto(r){const c=await caches.open(VF),hit=await c.match(r.url);if(hit)return hit;
  const res=await fetch(r.url,{mode:'cors',credentials:'omit'});if(res.ok){await c.put(r.url,res.clone());if(++nPut%50==0)c.keys().then(k=>{if(k.length>MAXF)k.slice(0,k.length-MAXF).forEach(x=>c.delete(x))})}return res}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;
-if(r.url.indexOf(FOTO)>0&&/\?v=\d+$/.test(r.url)){e.respondWith(foto(r).catch(()=>fetch(r)));return}
+if(r.url.indexOf(FOTO)>0&&/\d{10,}/.test(r.url)){e.respondWith(foto(r).catch(()=>fetch(r)));return}
 if(!r.url.startsWith(self.location.origin))return;
 e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(ch=>ch.put(r,c));return res}).catch(()=>caches.match(r,r.mode=='navigate'?{ignoreSearch:true}:undefined)))});
 self.addEventListener('push',e=>{let d={title:'Market Pages',body:''};try{d=e.data.json()}catch(_){}
