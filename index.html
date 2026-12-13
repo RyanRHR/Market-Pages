@@ -2580,7 +2580,7 @@ document.getElementById('sh').addEventListener('click',e=>{if(!e.target.closest(
 </script>
 <script id="mp33">/* Etapa 33: zerar dados de uso (pedidos, estoque, validades) com a chave de segurança. Catálogo, lojas e usuários ficam. */
 (()=>{const $=id=>document.getElementById(id),KZ='mp-zerado';
-const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1'];
+const CACHES=['mp8-lotes-v1','mp8-alertas-v1','mp28-sal-v2','mp28-ent-v1','mp36-ct-v1'];
 function limpar(fila){CACHES.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});if(fila)try{Object.keys(localStorage).filter(k=>/^mp8-(fila|err)-v1:/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 let ckT=0;async function chk(){if(typeof sbTok=='undefined'||!sbTok||Date.now()-ckT<60000)return;ckT=Date.now();
  try{const k=await(await sbF('kv?select=value&key=eq.zerado_em')).json(),v=k[0]&&k[0].value;if(!v)return;const L=localStorage.getItem(KZ);if(L==v)return;

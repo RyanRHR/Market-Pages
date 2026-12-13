@@ -1,4 +1,4 @@
-const V='mp-v33',VF='mp-fotos-v1',FOTO='/storage/v1/object/public/fotos/',MAXF=1500;
+const V='mp-v34',VF='mp-fotos-v1',FOTO='/storage/v1/object/public/fotos/',MAXF=1500;
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!=VF).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let nPut=0;
