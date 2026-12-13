@@ -1,5 +1,6 @@
 // Alertas automáticos de vencimento (Etapas 9/10). Chamado pelo pg_cron via pg_net com o segredo do Vault.
 // Deduplicação: unique(lote_id, faixa, chave). Silêncio dos abastecedores e reenvio: tabela push_fila.
+// Etapa 28: lotes do Depósito (loja_id 'dep') avisam só os admins, sem texto de rotina, e não entram no resumo das lojas.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -25,19 +26,20 @@ function faixa(d: number): [string, string] | null {
 }
 function ret(l: Lote, rot: any, hoje: string) { const d = dn(l.validade) - dn(hoje); if (d < 0) return 'ja'; const v = visitas(rot, l.loja_id, hoje); if (!v.length) return d <= 7 ? 'sem' : ''; if (l.validade < v[0]) return 'ant'; if (!v[1] || l.validade < v[1]) return v[0] === hoje ? 'hj' : 'nv'; return ''; }
 function msg(l: Lote, f: string, d: number, rot: any, hoje: string) {
-  const M = l.loja_nome.toUpperCase();
+  const dep = l.loja_id === 'dep';
+  const M = (dep ? 'DEPÓSITO' : l.loja_nome).toUpperCase();
   const title = f === 'd2' ? '⚠️ VENCIMENTO PRÓXIMO — ' + M : f === 'd1' ? '🟠 URGENTE: VENCE AMANHÃ — ' + M : f === 'd0' ? '🔴 CRÍTICO: VENCE HOJE — ' + M : '⛔ PRODUTO VENCIDO — ' + M;
   const q = l.qtd + (l.qtd === 1 ? ' unidade' : ' unidades');
   const st = d > 1 ? 'Faltam ' + d + ' dias para vencer.' : d === 1 ? 'Falta 1 dia para vencer.' : d === 0 ? 'Vence hoje.' : 'Venceu há ' + (-d) + (d === -1 ? ' dia' : ' dias') + ' e ainda não foi dado baixa.';
-  const [v1] = visitas(rot, l.loja_id, hoje, 1);
   let vis = '';
-  if (d >= 0) {
+  if (d >= 0 && !dep) {
+    const [v1] = visitas(rot, l.loja_id, hoje, 1);
     if (!v1) vis = ' Esta loja não tem visita programada na rotina.';
     else if (v1 === hoje) vis = ' Retire na visita de hoje.';
     else if (v1 > l.validade) vis = ' A próxima visita (' + WD[wd(v1)] + ', ' + fd(v1) + ') é depois do vencimento: antecipe a retirada.';
     else vis = ' Próxima visita: ' + WD[wd(v1)] + ', ' + fd(v1) + '.';
   }
-  const body = 'Produto: ' + l.produto_n + '\nQuantidade: ' + q + '\nValidade: ' + fd(l.validade) + '\n\n' + st + ' Verifique e retire o produto da prateleira.' + vis;
+  const body = 'Produto: ' + l.produto_n + '\nQuantidade: ' + q + '\nValidade: ' + fd(l.validade) + '\n\n' + st + (dep ? ' Verifique o lote no depósito.' : ' Verifique e retire o produto da prateleira.') + vis;
   return { title, body, tag: 'venc-' + l.id, url: './#venc' };
 }
 function resumo(L: Lote[], rot: any, hoje: string, lojas: any[]) {
@@ -71,15 +73,16 @@ Deno.serve(async (req) => {
     const rot = (kv || []).find((r: any) => r.key === 'rotina')?.value || null, lojas = (kv || []).find((r: any) => r.key === 'lojas')?.value || [];
     const mnow = (dry || teste) && typeof b.min === 'number' ? b.min : minSP();
     const silencio = mnow < hm(rot?.silencio?.ini, 270) || mnow >= hm(rot?.silencio?.fim, 720);
-    let q = sb.from('lotes').select('id,loja_id,loja_nome,produto_n,validade,qtd').is('baixado_em', null).neq('loja_id', 'dep'); // depósito (Etapa 28) não é loja: fica só no app, para admins
+    let q = sb.from('lotes').select('id,loja_id,loja_nome,produto_n,validade,qtd').is('baixado_em', null);
     if (teste) q = q.like('produto_n', '[TESTE]%');
     const { data: L0, error: e1 } = await q;
     if (e1) throw e1;
     const L = (L0 || []) as Lote[];
+    const LL = L.filter((l) => l.loja_id !== 'dep'); // resumo da rota: só lojas
     const lim = addD(hoje, 2);
     const cand = L.filter((l) => l.validade <= lim).map((l) => { const d = dn(l.validade) - dn(hoje), f = faixa(d); return f ? { l, d, f: f[0], c: l.validade + ':' + f[1] } : null; }).filter(Boolean) as { l: Lote; d: number; f: string; c: string }[];
     cand.sort((a, b) => SEV[a.f] - SEV[b.f] || a.l.validade.localeCompare(b.l.validade));
-    if (dry) return json({ hoje, silencio, candidatos: cand.map((x) => ({ lote: x.l.id, faixa: x.f, chave: x.c, ...msg(x.l, x.f, x.d, rot, hoje) })), resumo: resumo(L, rot, hoje, lojas) });
+    if (dry) return json({ hoje, silencio, candidatos: cand.map((x) => ({ lote: x.l.id, faixa: x.f, chave: x.c, so_admin: x.l.loja_id === 'dep', ...msg(x.l, x.f, x.d, rot, hoje) })), resumo: resumo(LL, rot, hoje, lojas) });
     // destinatários
     const { data: us } = await sb.from('perfis').select('id,papel').in('papel', ['admin', 'abast']);
     const pap = new Map((us || []).map((u: any) => [u.id, u.papel]));
@@ -95,7 +98,7 @@ Deno.serve(async (req) => {
         return false;
       }
     };
-    const entregar = async (m: any) => { for (const s of subs) { if (s.papel === 'abast' && silencio) await filaIns([{ endpoint: s.endpoint, user_id: s.user_id, payload: m, tipo: 'silencio', tentativas: 0, proxima_em: null }]); else await send(s, m); } };
+    const entregar = async (m: any, soAdm = false) => { for (const s of subs) { if (soAdm && s.papel !== 'admin') continue; if (s.papel === 'abast' && silencio) await filaIns([{ endpoint: s.endpoint, user_id: s.user_id, payload: m, tipo: 'silencio', tentativas: 0, proxima_em: null }]); else await send(s, m); } };
     // 1) fila pendente: reenvios vencidos e itens segurados pelo silêncio (quando o silêncio acabou)
     let filaEnv = 0;
     if (!teste) {
@@ -112,10 +115,10 @@ Deno.serve(async (req) => {
     let resEnv = 0;
     if (isRes && !teste) {
       const { data: ri } = await sb.from('alertas_resumo').upsert([{ dia: hoje }], { onConflict: 'dia', ignoreDuplicates: true }).select('dia');
-      if (ri && ri.length) { const m = resumo(L, rot, hoje, lojas); for (const s of subs) if (await send(s, m)) resEnv++; }
+      if (ri && ri.length) { const m = resumo(LL, rot, hoje, lojas); for (const s of subs) if (await send(s, m)) resEnv++; }
     }
     // 3) alertas por lote (deduplicados no banco)
-    const rows = cand.map((x) => ({ lote_id: x.l.id, faixa: x.f, chave: x.c, loja_id: x.l.loja_id, loja_nome: x.l.loja_nome, produto_n: x.l.produto_n, validade: x.l.validade, qtd: x.l.qtd, dias: x.d, destinos: subs.length, teste }));
+    const rows = cand.map((x) => ({ lote_id: x.l.id, faixa: x.f, chave: x.c, loja_id: x.l.loja_id, loja_nome: x.l.loja_nome, produto_n: x.l.produto_n, validade: x.l.validade, qtd: x.l.qtd, dias: x.d, destinos: x.l.loja_id === 'dep' ? subs.filter((s) => s.papel === 'admin').length : subs.length, teste }));
     let novos: typeof cand = [];
     if (rows.length) {
       const { data: ins, error: e2 } = await sb.from('lotes_alertas').upsert(rows, { onConflict: 'lote_id,faixa,chave', ignoreDuplicates: true }).select('lote_id,faixa');
@@ -123,9 +126,13 @@ Deno.serve(async (req) => {
       novos = cand.filter((x) => (ins || []).some((r: any) => r.lote_id === x.l.id && r.faixa === x.f));
     }
     if (novos.length && subs.length) {
-      const msgs = novos.slice(0, MAXI).map((x) => msg(x.l, x.f, x.d, rot, hoje));
-      if (novos.length > MAXI) { const r = novos.slice(MAXI), lj = [...new Set(r.map((x) => x.l.loja_nome))]; msgs.push({ title: '📋 MAIS ' + r.length + ' LOTE(S) PARA VERIFICAR', body: 'Mercados: ' + lj.join(', ') + '.\nAbra Vencimentos para ver todos os lotes que precisam ser retirados.', tag: 'venc-mais', url: './#venc' }); }
-      for (const m of msgs) await entregar(m);
+      for (const grp of [novos.filter((x) => x.l.loja_id !== 'dep'), novos.filter((x) => x.l.loja_id === 'dep')]) {
+        if (!grp.length) continue;
+        const dep = grp[0].l.loja_id === 'dep';
+        const msgs = grp.slice(0, MAXI).map((x) => msg(x.l, x.f, x.d, rot, hoje));
+        if (grp.length > MAXI) { const r = grp.slice(MAXI), lj = dep ? ['Depósito'] : [...new Set(r.map((x) => x.l.loja_nome))]; msgs.push({ title: '📋 MAIS ' + r.length + ' LOTE(S) PARA VERIFICAR' + (dep ? ' NO DEPÓSITO' : ''), body: (dep ? 'Local: ' : 'Mercados: ') + lj.join(', ') + '.\nAbra Vencimentos para ver todos os lotes que precisam ser retirados.', tag: dep ? 'venc-mais-dep' : 'venc-mais', url: './#venc' }); }
+        for (const m of msgs) await entregar(m, dep);
+      }
     }
     return json({ hoje, silencio, novos: novos.length, enviados: env, fila_nova: fila, fila_enviados: filaEnv, resumo_enviados: resEnv, falhas, destinos: subs.length });
   } catch (e) { return json({ erro: String((e as any)?.message || e) }, 500); }
