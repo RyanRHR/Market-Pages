@@ -2281,7 +2281,7 @@ function render(){if(es.hidden)return;const L=LJ28(),q=N(eq28),ids=Object.keys(L
  nC=ids.filter(i=>sal(i)>0).length,nL=ids.filter(low).length,nZ=ids.filter(i=>sal(i)<=0).length;
  es.innerHTML='<div class="e28-h"><h2>Estoque</h2><div class="mu">Saldo '+(LOC=='dep'?'do depósito':'em '+E(lojaN(LOC)))+(SAL.t?' · atualizado '+new Date(SAL.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</div></div>'+
  '<div class="e28-ch"><button data-e28="loc" data-l="dep" class="'+(LOC=='dep'?'on':'')+'">Depósito</button>'+L.map(l=>'<button data-e28="loc" data-l="'+E(l.id)+'" class="'+(LOC==l.id?'on':'')+'">'+E(l.n)+'</button>').join('')+'</div>'+
- (ENT&&ENT.itens.length?'<button class="e28-cont" data-e28="ent">Entrada em andamento · '+ENT.itens.length+' item(ns) · <b>Continuar</b></button>':'')+
+ (ENT&&ENT.itens.length?'<button class="e28-cont" data-e28="ent">Entrada em andamento · '+ENT.itens.length+' item(ns) · <b>Continuar</b></button>':'')+(LOC=='dep'&&typeof VP!='undefined'&&VP&&VP.length?'<button class="e28-cont e48-b" data-e48="l">📅 Validades pendentes · '+new Set(VP.map(x=>x.entrada_id)).size+' nota(s), '+VP.length+' produto(s) · <b>Preencher</b></button>':'')+
  '<div class="e28-k"><div class="g"><b>'+nC+'</b><span>com saldo</span></div><div class="w"><b>'+nL+'</b><span>acabando</span></div><div class="r"><b>'+nZ+'</b><span>zerados</span></div></div>'+
  '<div class="e36-bt"><button data-e28="ct">'+ic('check',18)+' Contar'+(CT[LOC]&&Object.keys(CT[LOC].itens||{}).length?' (em andamento)':'')+'</button>'+(LOC!='dep'?'<button data-e28="rp">'+ic('package',18)+' Reposição'+(abaixo(LOC).length?' <b>'+abaixo(LOC).length+'</b>':'')+'</button>':'<button data-e28="mm">Mín./máx.</button>')+'<button data-e28="hc">Contagens</button></div>'+
  '<div class="e28-s"><input id="e28q" placeholder="Buscar produto ou código..." value="'+E(eq28)+'" autocomplete="off" enterkeyhint="search"><button class="ebb" data-e28="bf" aria-label="Ler código de barras">'+ic('barcode',22)+'</button></div>'+
@@ -2359,7 +2359,7 @@ async function concluir(){if(busy||!ENT||!ENT.itens.length)return;busy=true;draw
  const lot=ENT.itens.filter(x=>x.lid).map(x=>{const p=P(x.i)||{};return{id:x.lid,loja_id:'dep',loja_nome:'Depósito',produto_i:x.i,produto_n:p.n||nmP(x.i),validade:x.val,qtd:x.q,ean:p.b?String(p.b):null,criado_por:uid,atualizado_por:uid,atualizado_nome:nm||null}});
  try{await sbF('estoque_mov',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(mov)});
   if(lot.length)try{await sbF('lotes',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lot)})}catch(e){toast('Estoque salvo, mas os lotes de validade não foram criados ('+e.message+')')}
-  const n=ENT.itens.reduce((a,x)=>a+x.q,0);ENT.itens.forEach(x=>{const m=SAL.L.dep=SAL.L.dep||{},u=SAL.U.dep=SAL.U.dep||{};m[x.i]=(m[x.i]||0)+x.q;u[x.i]=[t,t]});sv(KSAL,SAL);ENT=null;localStorage.removeItem(KE);busy=false;sh=null;sheet();toast('Entrada concluída: +'+n+' un');render();loadSal()}
+  const n=ENT.itens.reduce((a,x)=>a+x.q,0);ENT.itens.forEach(x=>{const m=SAL.L.dep=SAL.L.dep||{},u=SAL.U.dep=SAL.U.dep||{};m[x.i]=(m[x.i]||0)+x.q;u[x.i]=[t,t]});sv(KSAL,SAL);const eid48=ENT.id,nsv48=ENT.itens.filter(x=>!x.val).length;ENT=null;localStorage.removeItem(KE);busy=false;sh=null;sheet();toast('Entrada concluída: +'+n+' un');render();loadSal();if(nsv48)vpLoad().then(()=>ask({t:'Faltam validades',m:nsv48+' produto(s) desta nota entraram sem validade. Preencher agora (aqui ou pela planilha)?',ok:'Preencher',fn:()=>abrir48(eid48)}))}
  catch(e){busy=false;drawEnt();toast('Não foi possível concluir ('+e.message+'). Nada foi perdido: tente de novo.')}}
 async function ajustar(){if(busy||!MV)return;const s=parseInt(($('e28as')||{}).value),m=($('e28am')||{}).value||'Outro',i=MV.i;if(!(s>=0))return toast('Informe o novo saldo');const d=s-sal(i);if(!d)return toast('O saldo já é '+s);
  busy=true;drawP();try{await sbF('estoque_mov',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{id:uid28(),produto_i:i,local:'dep',qtd:d,tipo:'ajuste',motivo:m,criado_por:uid,criado_nome:nm||null}])});(SAL.L.dep=SAL.L.dep||{})[i]=s;sv(KSAL,SAL);MV.aj=false;busy=false;toast('Saldo ajustado ('+(d>0?'+':'')+d+')');loadMv(i);drawP();render()}
@@ -2471,6 +2471,70 @@ $('sh').addEventListener('click',e=>{if(!String(sh).startsWith('e36'))return;con
  if(a=='msave')return savePm();
  if(a=='mback'){PM=null;if(LOC=='dep'){sh=null;return sheet()}RP=RP||{q:{},off:{}};sh='e36r';return sheet()}});
 Object.assign(window.E28,{ct:{open:openCt,add:addCt,par:()=>PAR,loadPar},rp:openRp,pm:openPm,hs:openHs});
+/* Etapa 48: validades da nota fiscal (planilha ida e volta ou direto no app). Cada linha liga a um item de entrada (estoque_mov), então a validade vale só para aquela nota */
+var VP=null,VF=null,vpT=0;const XLSXU='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+async function vpLoad(){if(!adm()||!sbTok)return;try{const d=new Date(Date.now()-60*864e5).toISOString();
+ const m=await(await sbF('estoque_mov?select=id,produto_i,qtd,emb,emb_n,emb_qtd,entrada_id,nota,fornecedor,criado_em&tipo=eq.entrada&lote_id=is.null&entrada_id=not.is.null&qtd=gt.0&criado_em=gte.'+d+'&order=criado_em.desc')).json(),
+  f=await(await sbF('validade_feita?select=mov_id&feito_em=gte.'+d)).json(),done=new Set((Array.isArray(f)?f:[]).map(x=>x.mov_id));
+ VP=(Array.isArray(m)?m:[]).filter(x=>!done.has(x.id));if(view=='e')render();if(sh=='e48l'||sh=='e48')sheet()}catch(e){}}
+const vpEnts=()=>{const g=new Map();(VP||[]).forEach(x=>{if(!g.has(x.entrada_id))g.set(x.entrada_id,{id:x.entrada_id,nota:x.nota,forn:x.fornecedor,t:x.criado_em,it:[]});g.get(x.entrada_id).it.push(x)});return[...g.values()]};
+const vid=x=>'E'+String(x.id).replace(/-/g,'').slice(0,8).toUpperCase(),hoje48=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const br48=v=>v?v.split('-').reverse().join('/'):'',emb48=x=>x.emb&&x.emb!='UN'&&x.emb_n?' ('+x.emb_n+' '+x.emb+(x.emb_qtd>1?' × '+x.emb_qtd:'')+')':'';
+function pd48(v){if(v==null||v==='')return'';if(v instanceof Date)return isNaN(v)?'':v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+ if(typeof v=='number'){const d=new Date(Math.round((v-25569)*864e5));return pd48(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
+ const p=String(v).trim().split(/[\/.\-\s]+/).filter(Boolean).map(Number);if(p.some(isNaN))return'';
+ if(p.length==3)return p[0]>31?ok47(p[0],p[1],p[2]):ok47(p[2]<100?p[2]+2000:p[2],p[1],p[0]);
+ if(p.length==2&&p[0]>=1&&p[0]<=12){const y=p[1]<100?p[1]+2000:p[1];return ok47(y,p[0],new Date(y,p[0],0).getDate())}return''}
+function abrir48(eid){const g=vpEnts().find(x=>x.id==eid);if(!g){toast('Esta nota não tem validades pendentes');sh='e48l';return sheet()}
+ VF={eid,nota:g.nota,forn:g.forn,t:g.t,rows:g.it.map(m=>({m,lot:[{val:'',q:''}],sem:false}))};sh='e48';sheet()}
+function chk48(r){const tot=r.m.qtd,L=r.lot.filter(l=>l.val);if(r.sem||!L.length)return{ok:!r.sem?null:true};
+ const hj=hoje48();if(L.some(l=>l.val<hj))return{ok:false,e:'Data já passou: confira o ano'};
+ if(L.length==1&&!r.lot[0].q&&r.lot.length==1)return{ok:true,lot:[{val:L[0].val,q:tot,lote:L[0].lote||''}]};
+ const s=L.reduce((a,l)=>a+(parseInt(l.q)||0),0);if(L.some(l=>!(parseInt(l.q)>0)))return{ok:false,e:'Informe a quantidade de cada validade'};
+ if(s!=tot)return{ok:false,e:'As quantidades somam '+s+', mas a nota tem '+tot};return{ok:true,lot:L.map(l=>({val:l.val,q:parseInt(l.q),lote:l.lote||''}))}}
+function draw48l(){const h=$('sh'),G=vpEnts();h.innerHTML='<div class="grab"></div><h2>Validades pendentes</h2><p class="mu">Notas que entraram sem validade (últimos 60 dias). A validade vale só para os produtos de cada nota.</p>'+
+ (VP==null?'<div class="empty">Carregando…</div>':!G.length?'<div class="empty">Nenhuma validade pendente.</div>':G.map(g=>'<button class="e48-n" data-e48="ab" data-e="'+E(g.id)+'"><b>'+(g.nota?'NF '+E(g.nota):'Entrada sem número')+'</b><span>'+E(g.forn||'Fornecedor não informado')+' · '+new Date(g.t).toLocaleDateString('pt-BR')+' · '+g.it.length+' produto'+(g.it.length==1?'':'s')+'</span></button>').join(''))+
+ '<button class="btn" data-e48="x">Fechar</button>'}
+function draw48(){const h=$('sh'),R=VF.rows,ck=R.map(chk48),nOk=ck.filter(c=>c.ok===true).length,nErr=ck.filter(c=>c.ok===false).length;
+ h.innerHTML='<div class="grab"></div><h2>Validades · '+(VF.nota?'NF '+E(VF.nota):'entrada')+'</h2><p class="mu">'+E(VF.forn||'')+(VF.forn?' · ':'')+R.length+' produto(s). Preencha aqui ou pela planilha. O que ficar em branco continua pendente.</p>'+
+ '<div class="e48-pl"><button class="btn" data-e48="dl">⬇ Baixar planilha</button><button class="btn" data-e48="up">⬆ Enviar planilha preenchida</button></div>'+
+ R.map((r,k)=>{const c=ck[k],x=r.m,dep=sal(x.produto_i,'dep');return'<div class="e48-r'+(c.ok===false?' err':c.ok?' ok':'')+'"><div class="e48-t"><b>'+E(nmP(x.produto_i))+'</b><span>'+x.qtd+' un'+E(emb48(x))+' · '+vid(x)+'</span></div>'+
+  (r.sem?'':r.lot.map((l,j)=>'<div class="e48-l"><input type="date" data-e48="v" data-k="'+k+'" data-j="'+j+'" value="'+E(l.val)+'" aria-label="Validade">'+(r.lot.length>1?'<input data-e48="q" data-k="'+k+'" data-j="'+j+'" inputmode="numeric" maxlength="5" placeholder="qtd" value="'+E(String(l.q||''))+'" aria-label="Quantidade com esta validade"><button class="e48-x" data-e48="rm" data-k="'+k+'" data-j="'+j+'" aria-label="Tirar esta validade">×</button>':'')+'</div>').join('')+'<button class="e48-a" data-e48="add" data-k="'+k+'">+ outra validade</button>')+
+  '<label class="e48-s"><input type="checkbox" data-e48="sem" data-k="'+k+'"'+(r.sem?' checked':'')+'> Não tem validade</label>'+
+  (c.ok===false?'<div class="e48-e">'+E(c.e)+'</div>':'')+(c.ok&&c.lot&&dep<c.lot.reduce((a,l)=>a+l.q,0)?'<div class="e48-w">Só '+Math.max(0,dep)+' un ainda estão no depósito: o que já foi para as lojas fica sem lote.</div>':'')+'</div>'}).join('')+
+ '<button class="btn ok" data-e48="sv"'+(nOk&&!nErr&&!busy?'':' disabled')+'>Salvar '+nOk+' produto(s)</button>'+(nErr?'<p class="mu" style="color:var(--warn)">Corrija os itens marcados para salvar.</p>':'')+'<button class="btn" data-e48="vl">Voltar</button>'}
+async function sv48(){if(busy||!VF)return;const P48=[],R=VF.rows;for(const r of R){const c=chk48(r);if(c.ok===false)return toast('Corrija os itens marcados');if(c.ok!==true)continue;
+ if(r.sem){P48.push({mov_id:r.m.id,sem:true,nome:nm||''});continue}let dep=Math.max(0,sal(r.m.produto_i,'dep'));const L=c.lot.slice().sort((a,b)=>a.val<b.val?-1:1).map(l=>{const q=Math.min(l.q,dep);dep-=q;return l.lote?{val:l.val,q,lote:l.lote}:{val:l.val,q}}).filter(l=>l.q>0);P48.push({mov_id:r.m.id,lotes:L,nome:nm||''})}
+ if(!P48.length)return;busy=true;draw48();try{const r=await sbF('rpc/validade_registrar',{method:'POST',body:JSON.stringify({p:P48})}),j=await r.json();if(!r.ok)throw new Error(j&&j.message||r.status);
+  busy=false;toast('Validades salvas: '+j.itens+' produto(s)');const eid=VF.eid;VF=null;await vpLoad();const g=vpEnts().find(x=>x.id==eid);if(g)abrir48(eid);else{sh=null;sheet()}if(window.MP8&&MP8.pull)MP8.pull()}
+ catch(e){busy=false;draw48();toast('Não foi possível salvar ('+e.message+')')}}
+async function dl48(){try{toast('Gerando a planilha…');await loadScr(XLSXU);const R=VF.rows,A=[['ID (não mudar)','Produto','Código de barras','Qtd recebida (un)','Validade (dd/mm/aaaa)','Qtd com esta validade','Lote (opcional)']];
+ R.forEach(r=>{const p=P(r.m.produto_i)||{},L=r.sem?[{val:'',q:''}]:r.lot;L.forEach(l=>A.push([vid(r.m),nmP(r.m.produto_i),p.b?String(p.b):'',r.m.qtd,br48(l.val),L.length>1?(parseInt(l.q)||''):'','']))});
+ const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:12},{wch:48},{wch:15},{wch:10},{wch:14},{wch:12},{wch:12}];
+ for(let r=1;r<A.length;r++){const c=XLSX.utils.encode_cell({r,c:4});if(ws[c])ws[c].t='s';else ws[c]={t:'s',v:''};const b=XLSX.utils.encode_cell({r,c:2});if(ws[b])ws[b].t='s'}
+ const ins=XLSX.utils.aoa_to_sheet([['Como preencher'],[''],['1. Escreva a validade de cada produto na coluna "Validade" (dd/mm/aaaa).'],['2. Mesmo produto com duas ou mais validades: copie a linha inteira e coloque em "Qtd com esta validade" quantas unidades têm cada data. A soma tem de dar a "Qtd recebida".'],['3. Não mude a coluna ID: é ela que liga a linha a esta nota.'],['4. Deixe em branco o que ainda não sabe: continua pendente no app.'],['5. Salve e envie no app: Estoque → Validades pendentes → Enviar planilha preenchida.'],[''],['Nota: '+(VF.nota||'-')+' · '+(VF.forn||'')]]);ins['!cols']=[{wch:110}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Validades');XLSX.utils.book_append_sheet(wb,ins,'Como preencher');
+ XLSX.writeFile(wb,('Validades NF '+(VF.nota||'entrada')+' '+(VF.forn||'')).replace(/[^A-Za-zÀ-ÿ0-9 ._-]/g,'').trim().slice(0,60)+'.xlsx')}catch(e){toast('Não foi possível gerar a planilha ('+e.message+')')}}
+async function up48(f){try{await loadScr(XLSXU);const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true}),ws=wb.Sheets['Validades']||wb.Sheets[wb.SheetNames[0]],A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+ const hi=A.findIndex(r=>r.some(c=>/^id\b/i.test(String(c).trim())));if(hi<0)throw new Error('não achei a coluna ID');const H=A[hi].map(c=>N(String(c))),ci=t=>H.findIndex(h=>h.startsWith(t));
+ const cI=ci('id'),cV=ci('validade'),cQ=ci('qtd com'),cL=ci('lote');const map=new Map(VF.rows.map(r=>[vid(r.m),r])),got=new Map();let fora=0,inv=0;
+ A.slice(hi+1).forEach(row=>{const id=String(row[cI]||'').trim().toUpperCase();if(!id)return;const r=map.get(id);if(!r){fora++;return}const raw=row[cV],v=pd48(raw);if(raw!==''&&raw!=null&&!v){inv++;return}if(!v)return;
+  if(!got.has(r))got.set(r,[]);got.get(r).push({val:v,q:cQ>=0&&row[cQ]!==''?String(parseInt(row[cQ])||''):'',lote:cL>=0?String(row[cL]||'').trim():''})});
+ got.forEach((L,r)=>{r.sem=false;r.lot=L});draw48();toast('Planilha lida: '+got.size+' produto(s) com validade'+(fora?' · '+fora+' linha(s) de outra nota ignorada(s)':'')+(inv?' · '+inv+' data(s) inválida(s)':''))}
+ catch(e){toast('Não foi possível ler a planilha ('+e.message+')')}}
+{const fi=document.createElement('input');fi.type='file';fi.accept='.xlsx,.xls,.csv';fi.id='e48fi';fi.hidden=true;document.body.append(fi);fi.onchange=()=>{const f=fi.files[0];fi.value='';if(f&&VF)up48(f)}}
+const _rn48=render;render=function(){if(VP==null&&!vpT&&adm()&&sbTok){vpT=1;vpLoad()}return _rn48.apply(this,arguments)};
+const _s48=sheet;sheet=function(){const r=_s48.apply(this,arguments);if(sh=='e48l')draw48l();else if(sh=='e48'&&VF)draw48();return r};
+$('sh').addEventListener('click',e=>{if(sh!='e48'&&sh!='e48l')return;const b=e.target.closest('[data-e48]');if(!b||b.tagName=='INPUT')return;const a=b.dataset.e48,k=+b.dataset.k,r=VF&&VF.rows[k];
+ if(a=='x'){sh=null;return sheet()}if(a=='vl'){VF=null;sh='e48l';return sheet()}if(a=='ab')return abrir48(b.dataset.e);
+ if(a=='add'&&r){if(r.lot.length==1&&!r.lot[0].q)r.lot[0].q='';r.lot.push({val:'',q:''});return draw48()}
+ if(a=='rm'&&r){r.lot.splice(+b.dataset.j,1);if(!r.lot.length)r.lot.push({val:'',q:''});return draw48()}
+ if(a=='dl')return dl48();if(a=='up')return $('e48fi').click();if(a=='sv')return sv48()});
+$('sh').addEventListener('change',e=>{if(sh!='e48'||!VF)return;const t=e.target,a=t.dataset&&t.dataset.e48,r=VF.rows[+t.dataset.k];if(!r)return;
+ if(a=='v')r.lot[+t.dataset.j].val=t.value;else if(a=='q')r.lot[+t.dataset.j].q=t.value.replace(/\D/g,'');else if(a=='sem')r.sem=t.checked;else return;draw48()});
+es.addEventListener('click',e=>{const b=e.target.closest('[data-e48]');if(!b)return;if(b.dataset.e48=='l'){sh='e48l';sheet();vpLoad()}});
+Object.assign(window.E28,{vp:{load:vpLoad,abrir:abrir48,get:()=>VP}});
+
 
 async function delLoja(ls){if(!adm())return;for(const l of ls){try{const r=await(await sbF('rpc/estoque_loja_excluir',{method:'POST',body:JSON.stringify({p_loja:l.id,p_loja_nome:l.n})})).json();if(r>0)toast('Estoque de '+l.n+' voltou para o depósito')}catch(e){toast('Estoque: não foi possível devolver '+l.n+' ao depósito ('+e.message+')')}}try{localStorage.setItem('mp8-lojas-v1',JSON.stringify(LOJ))}catch(e){}if(LOC!='dep'&&!LOJ.some(l=>l.id==LOC))LOC='dep';loadSal()}
 window.E28.delLoja=delLoja;
@@ -2495,6 +2559,11 @@ function sim(nome,p){const a=pr46(nome),b=pr46(p.n);if(!a.tk.length||!b.tk.lengt
  if(b.sz.length){if(a.sz.length){if(!a.sz.some(x=>b.sz.includes(x)))sc*=.15}else if(a.bare.length){if(!a.bare.some(n=>b.sz.includes(n+'ml')||b.sz.includes(n+'g')))sc*=.2}else sc*=.85}
  return sc}
 /* EAN da unidade (o que é vendido); EAN de caixa/fardo (GTIN-14) não serve */
+/* Etapa 47: validade escrita no texto do item (ex.: "VAL: 10/05/2027", "VENC 05/27", "VALIDADE 2027-05-10") */
+const VT47=x=>{const m=N(String(x||'')).match(/\b(?:validade|val|venc(?:imento|to)?|vcto|vct|vto|dt\.?\s*val)\b\.?\s*[:\-]?\s*(?:ate\s*)?(\d{1,4}(?:[\/.\-]\d{1,4}){1,2})\b/);if(!m)return'';
+ const p=m[1].split(/[\/.\-]/).map(Number);if(p.length==3)return p[0]>31?ok47(p[0],p[1],p[2]):ok47(p[2]<100?p[2]+2000:p[2],p[1],p[0]);
+ let y=p[1]<100?p[1]+2000:p[1];return p[0]>=1&&p[0]<=12?ok47(y,p[0],new Date(y,p[0],0).getDate()):''};
+const ok47=(y,mo,d)=>{if(y<2020||y>2045||mo<1||mo>12||d<1||d>31)return'';const t=new Date(y,mo-1,d);if(t.getMonth()!=mo-1)return'';return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
 const ueOK=e=>{e=String(e||'').replace(/\D/g,'');if(e.length==14)return e[0]=='0'?e.slice(1):'';return /^(\d{8}|\d{12}|\d{13})$/.test(e)?e:''};
 function casa(nome,ean){const E8=(Array.isArray(ean)?ean:[ean]).map(e=>String(e||'').replace(/\D/g,'')).filter(e=>e.length>=8);
  for(const e of E8){const x=items.find(p=>String(p.b||'')==e);if(x)return sim(nome,x)<.25?{i:x.i,ok:0,cf:1}:{i:x.i,ok:1}}
@@ -2507,22 +2576,23 @@ function lerXML(txt){const d=new DOMParser().parseFromString(txt,'text/xml');if(
   const nome=g(pr,'xProd'),v1=g(pr,'cEAN'),v2=g(pr,'cEANTrib'),e1=/^\d{8,14}$/.test(v1)?v1:'',e2=/^\d{8,14}$/.test(v2)?v2:'',ean=e1||e2;
   const qC=f(g(pr,'qCom')),qT=f(g(pr,'qTrib')),u=UNM(g(pr,'uCom')),uT=UNM(g(pr,'uTrib')),vP=f(g(pr,'vProd'))-f(g(pr,'vDesc'));
   let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const ue=uT=='UN'&&ueOK(e2)?ueOK(e2):(u=='UN'&&ueOK(e1)?ueOK(e1):''),m=casa(nome,[ue,e1,e2]),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
-  const n=Math.round(qC)||1,q=k?n*k:0,val=g(x,'dVal');
+  const n=Math.round(qC)||1,q=k?n*k:0,val=g(x,'dVal')||VT47(g(x,'infAdProd')+' '+nome);
   return{nome,ean,ue,cf:m&&m.cf?1:0,ub:true,i:m?m.i:null,ok:m?m.ok:0,n:String(n),u,k:k?String(k):'',val:/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'',custo:q&&vP?Math.round(vP/q*10000)/10000:null,on:!!m&&!m.cf}});
  return{src:'xml',forn:g(emit,'xFant')||g(emit,'xNome'),nota:g(d.getElementsByTagName('ide')[0],'nNF'),rows}}
 function lerFoto(txt){const L=String(txt||'').split('\n').map(s=>s.trim()).filter(s=>s.length>5),rows=[],vis=new Set(),fv=v=>parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0;
  const RX=/^(\d{3,14})\s+(.+?)\s+(?:\d{8}\s+)?\d{3}\s+(?:(\d{4})\s+)?(?:([A-ZÇ]{1,4})\s+)?(\d+,\d{2,4})\s+(\d[\d.]*,\d{2,10})\s+(\d[\d.]*,\d{2})\b/;
  L.forEach((l,j)=>{const m=l.match(RX);if(!m)return;let u=m[4];if(!u){for(let z=j+1;z<=j+3&&z<L.length&&!RX.test(L[z]);z++){const w=L[z].match(/\b\d{4}\s+([A-ZÇ]{1,4})(?=\s|$)/);if(w){u=w[1];break}}}
   const ean=/^\d{8}$|^\d{12,14}$/.test(m[1])?m[1]:'',c=casa(m[2],ean),uu=UNM(u),pp=c&&P(c.i),k=uu=='UN'?1:(pp&&pp.pun==uu&&pp.puq?pp.puq:0),q=fv(m[5]),n=Math.round(q)||1,vt=fv(m[7]);
+  let vl=VT47(l);for(let z=j+1;!vl&&z<=j+4&&z<L.length&&!RX.test(L[z]);z++)vl=VT47(L[z]);
   const ex=rows.find(r=>r.cod==m[1]&&r.nome==m[2]&&r.u==uu);if(ex){ex.n=String(+ex.n+n);ex.vt+=vt;return}
-  rows.push({cod:m[1],nome:m[2],ean,ue:uu=='UN'?ueOK(ean):'',ub:true,cf:c&&c.cf?1:0,i:c?c.i:null,ok:c?c.ok:0,n:String(n),u:uu,k:k?String(k):'',val:'',custo:null,vt,on:!!c&&!c.cf})});
+  rows.push({cod:m[1],nome:m[2],ean,ue:uu=='UN'?ueOK(ean):'',ub:true,cf:c&&c.cf?1:0,i:c?c.i:null,ok:c?c.ok:0,n:String(n),u:uu,k:k?String(k):'',val:vl,custo:null,vt,on:!!c&&!c.cf})});
  rows.forEach(r=>{const un=(r.u=='UN'?1:parseInt(r.k)||0)*(+r.n);if(un&&r.vt)r.custo=Math.round(r.vt/un*10000)/10000;delete r.vt;delete r.cod});
  const fo=(String(txt).match(/RECEBEMOS DE\s+(.+?)\s+OS PRODUTOS/i)||[])[1]||'';
  if(rows.length){const nf=(String(txt).match(/N[º°o]\.?\s*:?\s*(\d{3}\.\d{3}\.\d{3}|\d{3,9})\b/i)||[])[1];return{src:'foto',forn:fo,nota:nf?nf.replace(/\./g,'').replace(/^0+/,''):'',rows}}
  for(const l of L){const ean=(l.match(/\b\d{13}\b|\b\d{8}\b/)||[''])[0],um=[...l.matchAll(/\b(UN|UND|CX|FD|PCT|PC|DP)\b\s+(\d+(?:[.,]\d+)?)/gi)].pop(),ds=(um?l.slice(0,um.index):l).replace(/\b\d{6,}\b/g,' '),m=casa(ds,ean);if(!m||vis.has(m.i))continue;vis.add(m.i);
   u=um?UNM(um[1]):'UN',pp=P(m.i);
   const k=u=='UN'?1:(pp&&pp.pun==u&&pp.puq?pp.puq:0),n=um?Math.round(parseFloat(um[2].replace(',','.')))||1:1;
-  rows.push({nome:l,ean,i:m.i,ok:m.ok,n:String(n),u,k:k?String(k):'',val:'',custo:null,on:true})}
+  rows.push({nome:l,ean,i:m.i,ok:m.ok,n:String(n),u,k:k?String(k):'',val:VT47(l),custo:null,on:true})}
  const nf=(String(txt).match(/N[º°o]\.?\s*:?\s*(\d{3}\.\d{3}\.\d{3}|\d{3,9})\b/i)||[])[1];return{src:'foto',forn:fo,nota:nf?nf.replace(/\./g,'').replace(/^0+/,''):'',rows}}
 function drawX(){const h=$('sh'),R=NX.rows,sel=R.filter(r=>r.on&&r.i!=null);
  h.innerHTML='<h2>'+(NX.src=='xml'?'Nota fiscal (XML)':NX.src=='pdf'?'Nota fiscal (PDF)':'Nota fiscal (foto)')+'</h2><p class="mu">'+(NX.forn?E(NX.forn)+' · ':'')+(NX.nota?'NF '+E(NX.nota)+' · ':'')+R.length+' linha(s) · ⚠ = achado pelo nome, confira</p>'+
@@ -2637,6 +2707,18 @@ window.MP33={chk,limpar};
 .p43:active{transform:scale(.98)}
 .gt-apk{display:block;margin-top:14px;text-align:center;color:var(--ac2);font-weight:700;font-size:14px;text-decoration:none}.gt-apk[hidden]{display:none}
 #sh a.mm-row{text-decoration:none}
+.e48-n{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:14px;border:1px solid var(--bd-in);background:var(--card2);color:var(--fg);font:inherit}
+.e48-n b{display:block;font-size:15px}.e48-n span{color:var(--mu);font-size:12.5px}
+.e48-pl{display:flex;gap:8px;margin:4px 0 12px}.e48-pl .btn{flex:1;margin:0;font-size:13px;padding:10px 6px}
+.e48-r{padding:10px 12px;margin-bottom:8px;border-radius:14px;border:1px solid var(--bd-in);background:var(--card2)}
+.e48-r.ok{border-color:rgba(61,220,132,.55)}.e48-r.err{border-color:rgba(229,83,75,.7)}
+.e48-t b{display:block;font-size:14px;line-height:1.25}.e48-t span{color:var(--mu);font-size:12px}
+.e48-l{display:flex;gap:6px;margin-top:8px;align-items:center}.e48-l input[type=date]{flex:1;min-width:0}.e48-l input[data-e48=q]{width:74px;text-align:center}
+.e48-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd-in);background:none;color:var(--mu);font-size:20px}
+.e48-a{margin-top:6px;background:none;border:0;color:var(--ac2,#3DDC84);font:inherit;font-weight:700;font-size:13px;padding:4px 0}
+.e48-s{display:flex;gap:6px;align-items:center;margin-top:4px;color:var(--mu);font-size:13px}
+.e48-e{margin-top:6px;color:#ff8a80;font-size:12.5px;font-weight:700}.e48-w{margin-top:6px;color:var(--warn,#F2C744);font-size:12.5px}
+.e48-b{border-color:rgba(242,199,68,.45)!important}
 </style>
 <script id="mp42">
 function un42(b,k,it){const pv=document.getElementById('pv'),o=pv.querySelector('.un42');if(o){o.remove();if(o.dataset.k==k)return}
