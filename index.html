@@ -2487,8 +2487,8 @@ function pd48(v){if(v==null||v==='')return'';if(v instanceof Date)return isNaN(v
  if(p.length==2&&p[0]>=1&&p[0]<=12){const y=p[1]<100?p[1]+2000:p[1];return ok47(y,p[0],new Date(y,p[0],0).getDate())}return''}
 function abrir48(eid){const g=vpEnts().find(x=>x.id==eid);if(!g){toast('Esta nota não tem validades pendentes');sh='e48l';return sheet()}
  VF={eid,nota:g.nota,forn:g.forn,t:g.t,rows:g.it.map(m=>({m,lot:[{val:'',q:''}],sem:false}))};sh='e48';sheet()}
-function chk48(r){const tot=r.m.qtd,L=r.lot.filter(l=>l.val);if(r.sem||!L.length)return{ok:!r.sem?null:true};
- const hj=hoje48();if(L.some(l=>l.val<hj))return{ok:false,e:'Data já passou: confira o ano'};
+function chk48(r){const c=chk48b(r);if(c.ok&&!r.sem&&r.lot.some(l=>l.val&&l.val<hoje48()))c.w='Data já passou: vai aparecer como vencido. Se foi engano, confira o ano.';return c}
+function chk48b(r){const tot=r.m.qtd,L=r.lot.filter(l=>l.val);if(r.sem||!L.length)return{ok:!r.sem?null:true};
  if(L.length==1&&!r.lot[0].q&&r.lot.length==1)return{ok:true,lot:[{val:L[0].val,q:tot,lote:L[0].lote||''}]};
  const s=L.reduce((a,l)=>a+(parseInt(l.q)||0),0);if(L.some(l=>!(parseInt(l.q)>0)))return{ok:false,e:'Informe a quantidade de cada validade'};
  if(s!=tot)return{ok:false,e:'As quantidades somam '+s+', mas a nota tem '+tot};return{ok:true,lot:L.map(l=>({val:l.val,q:parseInt(l.q),lote:l.lote||''}))}}
@@ -2501,7 +2501,7 @@ function draw48(){const h=$('sh'),R=VF.rows,ck=R.map(chk48),nOk=ck.filter(c=>c.o
  R.map((r,k)=>{const c=ck[k],x=r.m,dep=sal(x.produto_i,'dep');return'<div class="e48-r'+(c.ok===false?' err':c.ok?' ok':'')+'"><div class="e48-t"><b>'+E(nmP(x.produto_i))+'</b><span>'+x.qtd+' un'+E(emb48(x))+' · '+vid(x)+'</span></div>'+
   (r.sem?'':r.lot.map((l,j)=>'<div class="e48-l"><input type="date" data-e48="v" data-k="'+k+'" data-j="'+j+'" value="'+E(l.val)+'" aria-label="Validade">'+(r.lot.length>1?'<input data-e48="q" data-k="'+k+'" data-j="'+j+'" inputmode="numeric" maxlength="5" placeholder="qtd" value="'+E(String(l.q||''))+'" aria-label="Quantidade com esta validade"><button class="e48-x" data-e48="rm" data-k="'+k+'" data-j="'+j+'" aria-label="Tirar esta validade">×</button>':'')+'</div>').join('')+'<button class="e48-a" data-e48="add" data-k="'+k+'">+ outra validade</button>')+
   '<label class="e48-s"><input type="checkbox" data-e48="sem" data-k="'+k+'"'+(r.sem?' checked':'')+'> Não tem validade</label>'+
-  (c.ok===false?'<div class="e48-e">'+E(c.e)+'</div>':'')+(c.ok&&c.lot&&dep<c.lot.reduce((a,l)=>a+l.q,0)?'<div class="e48-w">Só '+Math.max(0,dep)+' un ainda estão no depósito: o que já foi para as lojas fica sem lote.</div>':'')+'</div>'}).join('')+
+  (c.ok===false?'<div class="e48-e">'+E(c.e)+'</div>':'')+(c.w?'<div class="e48-w">'+E(c.w)+'</div>':'')+(c.ok&&c.lot&&dep<c.lot.reduce((a,l)=>a+l.q,0)?'<div class="e48-w">Só '+Math.max(0,dep)+' un ainda estão no depósito: o que já foi para as lojas fica sem lote.</div>':'')+'</div>'}).join('')+
  '<button class="btn ok" data-e48="sv"'+(nOk&&!nErr&&!busy?'':' disabled')+'>Salvar '+nOk+' produto(s)</button>'+(nErr?'<p class="mu" style="color:var(--warn)">Corrija os itens marcados para salvar.</p>':'')+'<button class="btn" data-e48="vl">Voltar</button>'}
 async function sv48(){if(busy||!VF)return;const P48=[],R=VF.rows;for(const r of R){const c=chk48(r);if(c.ok===false)return toast('Corrija os itens marcados');if(c.ok!==true)continue;
  if(r.sem){P48.push({mov_id:r.m.id,sem:true,nome:nm||''});continue}let dep=Math.max(0,sal(r.m.produto_i,'dep'));const L=c.lot.slice().sort((a,b)=>a.val<b.val?-1:1).map(l=>{const q=Math.min(l.q,dep);dep-=q;return l.lote?{val:l.val,q,lote:l.lote}:{val:l.val,q}}).filter(l=>l.q>0);P48.push({mov_id:r.m.id,lotes:L,nome:nm||''})}
@@ -2717,6 +2717,7 @@ window.MP33={chk,limpar};
 .e48-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd-in);background:none;color:var(--mu);font-size:20px}
 .e48-a{margin-top:6px;background:none;border:0;color:var(--ac2,#3DDC84);font:inherit;font-weight:700;font-size:13px;padding:4px 0}
 .e48-s{display:flex;gap:6px;align-items:center;margin-top:4px;color:var(--mu);font-size:13px}
+#sh .e48-s input{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}
 .e48-e{margin-top:6px;color:#ff8a80;font-size:12.5px;font-weight:700}.e48-w{margin-top:6px;color:var(--warn,#F2C744);font-size:12.5px}
 .e48-b{border-color:rgba(242,199,68,.45)!important}
 </style>
