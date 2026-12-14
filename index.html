@@ -2477,22 +2477,36 @@ window.E28.delLoja=delLoja;
 /* Etapa 31: importar nota fiscal (XML da NF-e ou foto) para a entrada do depósito */
 let NX=null;
 const UNM=u=>{u=N(String(u||'')).replace(/[^a-z]/g,'');if(/^(un|und|unid|unidade|pc|pec|peca|pç)$/.test(u)||!u)return'UN';if(/^(fd|fardo|fdo)$/.test(u))return'FD';if(/^(cx|caixa|cxa)$/.test(u))return'CX';if(/^(pct|pt|pac|pacote|pk)$/.test(u))return'PCT';if(/^(dp|display|disp)$/.test(u))return'DP';return'UN'};
-const TK=s=>N(String(s||'')).replace(/[^a-z0-9]+/g,' ').split(' ').filter(t=>t.length>1&&!/^\d+$/.test(t)&&!/^(de|da|do|com|sem|und|un|cx|fd|pct)$/.test(t));
-const nums=s=>(N(String(s||'')).match(/\d+(?:[.,]\d+)?\s*(?:ml|l|lt|g|kg)\b/g)||[]).map(x=>x.replace(/[\s,]/g,'').replace(/lt$/,'l'));
-function sim(nome,p){const a=TK(nome),b=TK(p.n);if(!a.length||!b.length)return 0;let h=0;
- for(const t of a){if(b.some(u=>u==t||(t.length>=4&&u.length>=4&&(u.startsWith(t.slice(0,4))||t.startsWith(u.slice(0,4))))))h++}
- let sc=(h/a.length+h/b.length)/2;const na=nums(nome),nb=nums(p.n);if(na.length&&nb.length&&!na.some(v=>nb.includes(v)))sc*=.3;return sc}
+/* Etapa 46: reconhecer o produto pelo nome mesmo com abreviações do fornecedor (CC 600 PET, FTA LAR LT 350ML...) */
+const AB46={cc:'cocacola',coca:'cocacola',cocacola:'cocacola',fta:'fanta',fant:'fanta',schw:'schweppes',schwepp:'schweppes',gua:'guarana',guar:'guarana',ant:'antarctica',antarc:'antarctica',lt:'lata',lat:'lata',lta:'lata',pet:'garrafa',gfa:'garrafa',gf:'garrafa',grf:'garrafa',garraf:'garrafa',vd:'vidro',vid:'vidro',ln:'longneck',refri:'',ref:'',refrig:'',lar:'laranja',lj:'laranja',lrj:'laranja',mrc:'maracuja',morang:'morango',mor:'morango',strwbry:'morango',strawberry:'morango',uv:'uva',lim:'limao',ener:'',energ:'',beb:'',cx:'',fd:'',pct:'',un:'',und:'',unid:'',fl:'',fi:'',cp:'',ow:'',pack:'',cartonado:'',alum:'',aluminio:'',masti:'mastigavel',tablete:'barra',tab:'barra',mast:'mastigavel',choc:'chocolate',bisc:'biscoito',zr:'zero',diet:'zero'};
+const ST46=new Set(['de','da','do','das','dos','com','e','em','original','tradicional','refrigerante','bebida','energetico','sabor','unidade','unidades','sem','acucar','ml','l','g','kg']),WK46=new Set(['lata','garrafa','vidro','copo','caixa','pacote','pote','longneck','sache']);
+const VR46=new Set(['zero','cafeina','uva','laranja','limao','maracuja','morango','citrus','guarana','tonica','tutti','pessego','manga','abacaxi','framboesa','cereja','light','black','twist','tropical','limoneto','green','mango','pipeline','ultra','dream']);
+function pr46(x){let t=N(String(x||'')).replace(/coca[\s-]*cola/g,'cocacola').replace(/(sem|zero)\s+acucar/g,' zero ').replace(/(\d)[.,](\d)/g,'$1.$2');const sz=[],bare=[];
+ t=t.replace(/(\d+(?:\.\d+)?)\s*(ml|l|lt|lts|litros?|g|gr|kg)\b/g,(m,n,u)=>{let v=parseFloat(n);u=u[0]=='m'?'ml':u[0]=='g'?'g':u=='kg'?'kg':'l';if(u=='l'){v*=1000;u='ml'}if(u=='kg'){v*=1000;u='g'}sz.push(Math.round(v)+u);return' '});
+ t=t.replace(/\b(\d{2,4})\b/g,(m,n)=>{const v=+n;if(v>=100&&v<=3000)bare.push(v);return' '});
+ const tk=t.replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean).map(w=>w in AB46?AB46[w]:w).join(' ').split(' ').filter(w=>w&&w.length>1&&!ST46.has(w)&&!/^\d/.test(w));
+ return{tk:[...new Set(tk)],sz,bare}}
+let DF46=null,DFn46=-1;const idf46=t=>{if(!DF46||DFn46!==items.length){DF46=new Map();DFn46=items.length;for(const p of items)for(const u of new Set(pr46(p.n).tk))DF46.set(u,(DF46.get(u)||0)+1)}return Math.log(1+(items.length||1)/((DF46.get(t)||0)+1))};
+const hit46=(t,L)=>L.some(u=>u==t||(t.length>=4&&u.length>=4&&(u.startsWith(t.slice(0,4))||t.startsWith(u.slice(0,4)))));
+function sim(nome,p){const a=pr46(nome),b=pr46(p.n);if(!a.tk.length||!b.tk.length)return 0;const w=t=>(WK46.has(t)?.3:1)*idf46(t);let wb=0,hb=0,wa=0,ha=0;
+ for(const t of b.tk){wb+=w(t);if(hit46(t,a.tk))hb+=w(t)}for(const t of a.tk){wa+=w(t);if(hit46(t,b.tk))ha+=w(t)}
+ let sc=.65*(hb/wb)+.35*(ha/wa);const va=a.tk.filter(t=>VR46.has(t)),vb=b.tk.filter(t=>VR46.has(t)),com=va.some(v=>vb.includes(v));
+ for(const v of va)if(!vb.includes(v))sc*=.4;for(const v of vb)if(!va.includes(v))sc*=com?.7:.4;
+ if(b.sz.length){if(a.sz.length){if(!a.sz.some(x=>b.sz.includes(x)))sc*=.15}else if(a.bare.length){if(!a.bare.some(n=>b.sz.includes(n+'ml')||b.sz.includes(n+'g')))sc*=.2}else sc*=.85}
+ return sc}
+/* EAN da unidade (o que é vendido); EAN de caixa/fardo (GTIN-14) não serve */
+const ueOK=e=>{e=String(e||'').replace(/\D/g,'');if(e.length==14)return e[0]=='0'?e.slice(1):'';return /^(\d{8}|\d{12}|\d{13})$/.test(e)?e:''};
 function casa(nome,ean){const E8=(Array.isArray(ean)?ean:[ean]).map(e=>String(e||'').replace(/\D/g,'')).filter(e=>e.length>=8);
  for(const e of E8){const x=items.find(p=>String(p.b||'')==e);if(x)return sim(nome,x)<.25?{i:x.i,ok:0,cf:1}:{i:x.i,ok:1}}
  let best=null,bs=0;for(const p of items){if(p.s!='a')continue;const sc=sim(nome,p);if(sc>bs){bs=sc;best=p}}
- return best&&bs>=(E8.length?.5:.4)?{i:best.i,ok:0}:null}
+ return best&&bs>=.45?{i:best.i,ok:0,nm:1}:null}
 function lerXML(txt){const d=new DOMParser().parseFromString(txt,'text/xml');if(d.querySelector('parsererror'))throw new Error('arquivo XML inválido');
  const g=(el,t)=>{const x=el&&el.getElementsByTagName(t)[0];return x?x.textContent.trim():''},f=v=>parseFloat(String(v).replace(',','.'))||0;
  const det=[...d.getElementsByTagName('det')];if(!det.length)throw new Error('não parece um XML de NF-e (sem itens)');
  const emit=d.getElementsByTagName('emit')[0],rows=det.map(x=>{const pr=x.getElementsByTagName('prod')[0];
   const nome=g(pr,'xProd'),v1=g(pr,'cEAN'),v2=g(pr,'cEANTrib'),e1=/^\d{8,14}$/.test(v1)?v1:'',e2=/^\d{8,14}$/.test(v2)?v2:'',ean=e1||e2;
   const qC=f(g(pr,'qCom')),qT=f(g(pr,'qTrib')),u=UNM(g(pr,'uCom')),uT=UNM(g(pr,'uTrib')),vP=f(g(pr,'vProd'))-f(g(pr,'vDesc'));
-  let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const ue=uT=='UN'&&e2?e2:(u=='UN'&&e1?e1:''),m=casa(nome,[ue,e1,e2]),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
+  let k=u=='UN'?1:(uT=='UN'&&qT>qC&&qC>0?Math.round(qT/qC):0);const ue=uT=='UN'&&ueOK(e2)?ueOK(e2):(u=='UN'&&ueOK(e1)?ueOK(e1):''),m=casa(nome,[ue,e1,e2]),pp=m&&P(m.i);if(!k&&pp&&pp.pun==u&&pp.puq)k=pp.puq;
   const n=Math.round(qC)||1,q=k?n*k:0,val=g(x,'dVal');
   return{nome,ean,ue,cf:m&&m.cf?1:0,ub:true,i:m?m.i:null,ok:m?m.ok:0,n:String(n),u,k:k?String(k):'',val:/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'',custo:q&&vP?Math.round(vP/q*10000)/10000:null,on:!!m&&!m.cf}});
  return{src:'xml',forn:g(emit,'xFant')||g(emit,'xNome'),nota:g(d.getElementsByTagName('ide')[0],'nNF'),rows}}
@@ -2501,7 +2515,7 @@ function lerFoto(txt){const L=String(txt||'').split('\n').map(s=>s.trim()).filte
  L.forEach((l,j)=>{const m=l.match(RX);if(!m)return;let u=m[4];if(!u){for(let z=j+1;z<=j+3&&z<L.length&&!RX.test(L[z]);z++){const w=L[z].match(/\b\d{4}\s+([A-ZÇ]{1,4})(?=\s|$)/);if(w){u=w[1];break}}}
   const ean=/^\d{8}$|^\d{12,14}$/.test(m[1])?m[1]:'',c=casa(m[2],ean),uu=UNM(u),pp=c&&P(c.i),k=uu=='UN'?1:(pp&&pp.pun==uu&&pp.puq?pp.puq:0),q=fv(m[5]),n=Math.round(q)||1,vt=fv(m[7]);
   const ex=rows.find(r=>r.cod==m[1]&&r.nome==m[2]&&r.u==uu);if(ex){ex.n=String(+ex.n+n);ex.vt+=vt;return}
-  rows.push({cod:m[1],nome:m[2],ean,i:c?c.i:null,ok:c?c.ok:0,n:String(n),u:uu,k:k?String(k):'',val:'',custo:null,vt,on:!!c})});
+  rows.push({cod:m[1],nome:m[2],ean,ue:uu=='UN'?ueOK(ean):'',ub:true,cf:c&&c.cf?1:0,i:c?c.i:null,ok:c?c.ok:0,n:String(n),u:uu,k:k?String(k):'',val:'',custo:null,vt,on:!!c&&!c.cf})});
  rows.forEach(r=>{const un=(r.u=='UN'?1:parseInt(r.k)||0)*(+r.n);if(un&&r.vt)r.custo=Math.round(r.vt/un*10000)/10000;delete r.vt;delete r.cod});
  const fo=(String(txt).match(/RECEBEMOS DE\s+(.+?)\s+OS PRODUTOS/i)||[])[1]||'';
  if(rows.length){const nf=(String(txt).match(/N[º°o]\.?\s*:?\s*(\d{3}\.\d{3}\.\d{3}|\d{3,9})\b/i)||[])[1];return{src:'foto',forn:fo,nota:nf?nf.replace(/\./g,'').replace(/^0+/,''):'',rows}}
@@ -2512,7 +2526,7 @@ function lerFoto(txt){const L=String(txt||'').split('\n').map(s=>s.trim()).filte
  const nf=(String(txt).match(/N[º°o]\.?\s*:?\s*(\d{3}\.\d{3}\.\d{3}|\d{3,9})\b/i)||[])[1];return{src:'foto',forn:fo,nota:nf?nf.replace(/\./g,'').replace(/^0+/,''):'',rows}}
 function drawX(){const h=$('sh'),R=NX.rows,sel=R.filter(r=>r.on&&r.i!=null);
  h.innerHTML='<h2>'+(NX.src=='xml'?'Nota fiscal (XML)':NX.src=='pdf'?'Nota fiscal (PDF)':'Nota fiscal (foto)')+'</h2><p class="mu">'+(NX.forn?E(NX.forn)+' · ':'')+(NX.nota?'NF '+E(NX.nota)+' · ':'')+R.length+' linha(s) · ⚠ = achado pelo nome, confira</p>'+
- (NX.src!='xml'?'<div class="e28-note">'+(NX.src=='pdf'?'PDF não traz código de barras nem unidades por fardo: ':'Leitura por foto pode errar: ')+' <b>confira produto e quantidade</b> de cada linha.</div>':'')+
+ (NX.src!='xml'?'<div class="e28-note">'+(NX.src=='pdf'?'PDF pode não trazer o código de barras nem quantas unidades vêm no fardo: ':'Leitura por foto pode errar: ')+' <b>confira produto e quantidade</b> de cada linha.</div>':'')+
  R.map((r,k)=>{const p=r.i!=null&&P(r.i),un=(r.u=='UN'?1:parseInt(r.k)||0)*(parseInt(r.n)||0);
   return'<div class="e28-x'+(r.on?'':' off')+'"><label class="e28-xc"><input type="checkbox" data-x="on" data-k="'+k+'"'+(r.on?' checked':'')+(p?'':' disabled')+'> <span class="mu">'+E(r.nome)+'</span></label>'+
   (r.bx?'<input data-x="bq" data-k="'+k+'" placeholder="Buscar produto do catálogo..." value="'+E(r.bq||'')+'" autocomplete="off">'+(r.bq&&r.bq.length>1?'<div class="sg e28-sg">'+items.filter(x=>x.s=='a'&&N(x.n).includes(N(r.bq))).slice(0,5).map(x=>'<div class="so" data-x="pk" data-k="'+k+'" data-i="'+x.i+'"><span>'+E(x.n)+'</span></div>').join('')+'</div>':''):
